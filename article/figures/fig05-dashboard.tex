@@ -1,10 +1,12 @@
 % Fig. 5: Grafana "Energy overview" with the simulated node sim-e2e (scenario
-% `sustained`, threshold 22 W), captured 2026-11-29 01:15 Lima with headless Chrome
-% at 2x and cropped to the live-value, power, voltage/current and energy panels.
-% Simulated data, not validated (AD-18/AD-19). Raster by necessity (screenshot).
+% `sustained`, threshold 22 W), captured 2026-11-29 12:17 Lima with headless Chrome
+% at 2x after the panel 1 and panel 7 fixes (AD-20); composed from the node-state,
+% current-value, power, voltage/current and alert-history panels. The webhook was not
+% configured in that session (notification_webhook_disabled), so deliveries show
+% "pending". Simulated data, not validated (AD-18/AD-19). Raster by necessity.
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig05-dashboard.png}
-\caption{Tablero de monitoreo con el nodo simulado (datos simulados, no validados): valores actuales con su calidad y revisión de calibración, potencia activa con dos excesos sostenidos sobre el umbral de \SI{22}{W}, tensión y corriente, y energía por hora, día y semana calculada por diferencias del contador.}
+\caption{Tablero de monitoreo con el nodo simulado (datos simulados, no validados): estado del nodo con su revisión de calibración, valores actuales con su calidad, potencia activa con excesos sostenidos sobre el umbral de \SI{22}{W}, tensión y corriente, e historial con la apertura y la liberación de cada alerta. El envío remoto figura pendiente porque en esa sesión no se configuró un receptor.}
 \label{fig:dashboard}
 \end{figure*}

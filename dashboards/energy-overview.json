@@ -590,7 +590,7 @@
       "id": 7,
       "type": "table",
       "title": "Alert history — evidence, state, and webhook delivery",
-      "description": "Transitions and latest notification state. Measurement-derived values remain NOT VALIDATED.",
+      "description": "Transitions and latest notification state. Measurement-derived values remain NOT VALIDATED. Failed attempts counts unsuccessful or timed-out deliveries; a delivery that succeeds on the first try shows 0.",
       "datasource": {
         "type": "influxdb",
         "uid": "influxdb-energy"
@@ -661,6 +661,18 @@
                 "value": "—"
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed attempts"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "—"
+              }
+            ]
           }
         ]
       },
@@ -710,7 +722,7 @@
               "kind": "Kind",
               "severity": "Severity",
               "notification_state": "Delivery",
-              "latest_attempt_count": "Attempts",
+              "latest_attempt_count": "Failed attempts",
               "latest_error_code": "Delivery error",
               "from_status": "From status",
               "actor": "Actor",

@@ -17,7 +17,7 @@ En el banco, la placa se conectó a la red Wi-Fi y el LED RGB respondió según 
 El canal de tensión quedó cableado, con contacto intermitente de la placa en el protoboard, y el canal de corriente no entregó señal al conversor, por lo que no se obtuvo una serie de mediciones de hardware.
 Los resultados siguientes se obtuvieron con el simulador de nodo conectado al servidor real por MQTT~5 con TLS mutuo, en un único computador.
 \input{figures/fig05-dashboard}
-La Fig.~\ref{fig:dashboard} muestra el tablero durante una sesión simulada: los valores actuales solo se presentan con el nodo en línea y una ventana válida de menos de \SI{15}{s}, cada valor lleva su calidad y su revisión de calibración, y los paneles de energía indican que las mediciones no están validadas.
+La Fig.~\ref{fig:dashboard} muestra el tablero durante una sesión simulada: los valores actuales solo se presentan con el nodo en línea y una ventana válida de menos de \SI{15}{s}, cada valor lleva su calidad y su revisión de calibración, el panel del nodo indica que las mediciones no están validadas, y el historial registra la apertura y la liberación de cada alerta.
 
 \subsection{Verificación de plausibilidad de las mediciones}
 \label{sec:plausibility}
