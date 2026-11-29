@@ -58,7 +58,9 @@
     },
     {
       "path": "experiments/data/e5/dataset-20261129T054157980190Z.log",
-      "sha256": "e8bf889efa0d283f3a4952388837fc4e7269c91156ab17a8c96a8fe9fad99637"
+      "sha256": "063fe8a83175440c9cde8f742877a7890d387f079d565edcceb65654871c899c",
+      "original_sha256": "e8bf889efa0d283f3a4952388837fc4e7269c91156ab17a8c96a8fe9fad99637",
+      "redaction": "absolute repository path replaced by <repo> before publishing (2026-11-29); content otherwise unchanged"
     },
     {
       "path": "Makefile",

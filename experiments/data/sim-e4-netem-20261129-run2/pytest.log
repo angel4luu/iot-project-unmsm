@@ -1,0 +1,12 @@
+OUTAGE=10m uv run --project <repo>/services/ingestion pytest -c <repo>/services/ingestion/pyproject.toml --rootdir <repo> -m integration -s tests/recovery/test_outage.py::test_outage_recovery
+============================= test session starts ==============================
+platform darwin -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0
+rootdir: <repo>
+configfile: services/ingestion/pyproject.toml
+plugins: platformdirs-4.14.8, cov-7.1.0, hypothesis-6.170.17, anyio-4.16.0
+collected 1 item
+
+tests/recovery/test_outage.py {"run_id": "outage-20261129T094116Z-683d", "seed": 4153501313, "boot_id": "a9ebce96-cb99-48ec-ba01-f7d7ff654c10", "outage_s": 600, "outage_started": "2026-11-29T09:42:17.759387+00:00", "outage_restored": "2026-11-29T09:52:18.233853+00:00", "windows_generated_during_outage": 120, "windows_queued_at_restore": 120, "windows_delivered_after_restore": 120, "duplicates_rejected_from_storage": 0, "outage_windows_lost": 0, "restore_to_queue_drained_s": 10.223562667000806, "retained_during_outage": 120, "stored_within_5_min_share": 1.0, "all_retained_acked_after_s": 10.22356137499446, "drain_rate_records_per_s": 11.73759276229366, "stored_windows_total": 146, "duplicates_stored": 0, "rejected": 0, "dropped_by_queue": 0, "recovery_limit_s": 300, "note": "simulated node; values are not validated", "mqtt_port_block": {"rule": "-P FORWARD ACCEPT\n-A FORWARD -d <lab-broker>/32 -p tcp -m tcp --dport 8883 -j REJECT --reject-with tcp-reset", "blocked_tcp_probe": "forwarded connection closed before TLS", "restored_tcp_probe": "connected"}}
+.
+
+======================== 1 passed in 733.31s (0:12:13) =========================

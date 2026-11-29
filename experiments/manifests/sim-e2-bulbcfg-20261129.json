@@ -100,7 +100,9 @@
     },
     {
       "path": "experiments/data/sim-e2-bulbcfg-20261129/pytest.log",
-      "sha256": "c2691d058256ce2d2deea7d9b94d4a4e642a68b73a33020f7228f9dca71d5f44"
+      "sha256": "a0c36fa353df1670689843bbb20b3267a7191e8d14986ee58e58ce4ec486bde9",
+      "original_sha256": "c2691d058256ce2d2deea7d9b94d4a4e642a68b73a33020f7228f9dca71d5f44",
+      "redaction": "absolute repository path replaced by <repo> before publishing (2026-11-29); content otherwise unchanged"
     }
   ],
   "metrics": {

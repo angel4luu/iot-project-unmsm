@@ -78,7 +78,9 @@
     },
     {
       "path": "experiments/data/sim-e4-20261129-run1/pytest.log",
-      "sha256": "7b6fd75e223c41fbb6af05782c79d5414de0dd1195fbbce340906006240f78c8"
+      "sha256": "44984f05823cb284ee73755bca80a479e24ea2b41bbf0762263fa9f20c26c209",
+      "original_sha256": "7b6fd75e223c41fbb6af05782c79d5414de0dd1195fbbce340906006240f78c8",
+      "redaction": "absolute repository path replaced by <repo> before publishing (2026-11-29); content otherwise unchanged"
     }
   ],
   "metrics": {

@@ -1,0 +1,12 @@
+ACCEPTANCE_DURATION_S=3600 uv run --project <repo>/services/ingestion pytest -c <repo>/services/ingestion/pyproject.toml --rootdir <repo> -m integration -s tests/acceptance/test_us1_realtime.py
+============================= test session starts ==============================
+platform darwin -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0
+rootdir: <repo>
+configfile: services/ingestion/pyproject.toml
+plugins: platformdirs-4.14.8, cov-7.1.0, hypothesis-6.170.17, anyio-4.16.0
+collected 1 item
+
+tests/acceptance/test_us1_realtime.py {"run_id": "us1-20261129T025428Z-04d1", "seed": 767138851, "boot_id": "baa8a2b6-c812-4f65-bd74-612e4572143a", "duration_s": 3600, "scheduled_windows": 720, "published": 720, "stored_windows": 720, "lost": 0, "duplicates_stored": 0, "duplicates_acknowledged": 0, "application_acks": 720, "application_ack_statuses": {"accepted": 720}, "acks": {"accepted": 720}, "visible_within_10s_share": 1.0, "acceptance_visibility_proxy_share": 1.0, "event_to_stored_s": {"count": 720, "mean": 0.02797638888888889, "p50": 0.028, "p95": 0.038, "max": 0.054}, "event_to_dashboard_visible_s": {"count": 720, "mean": 0.0758936625, "p50": 0.076574, "p95": 0.08756, "max": 0.096151}, "dashboard_probe_period_s": 1.0, "dashboard_probe_counts": {"successful": 3611}, "dashboard_probe": "first successful Grafana panel 2 response with valid active power and matching reading_time; completed response timestamp", "store_lag_s": {"count": 720, "mean": 0.024290909722222222, "p50": 0.0241325, "p95": 0.034301, "max": 0.048381999999999994}, "visibility_rule": "store_lag + 5 s dashboard refresh <= 10 s", "validation_labels": ["not_validated"], "note": "simulated node; values are not validated"}
+.
+
+======================== 1 passed in 3610.52s (1:00:10) ========================

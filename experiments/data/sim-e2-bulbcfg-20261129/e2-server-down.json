@@ -1,0 +1,16 @@
+{
+  "seed": 3855832970,
+  "passed": true,
+  "cut_utc": "2026-11-29T10:25:54.267030+00:00",
+  "warning_fired_offline": true,
+  "local_warning_s": {
+    "count": 1,
+    "mean": 0.5,
+    "p50": 0.5,
+    "p95": 0.5,
+    "max": 0.5
+  },
+  "restore_utc": "2026-11-29T10:26:34.192351+00:00",
+  "alert_status_after_restore": "resolved",
+  "alert_opened_utc": "2026-11-29T10:26:34.738000+00:00"
+}

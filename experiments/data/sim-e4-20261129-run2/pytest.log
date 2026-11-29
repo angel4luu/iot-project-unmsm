@@ -1,0 +1,12 @@
+OUTAGE=10m uv run --project <repo>/services/ingestion pytest -c <repo>/services/ingestion/pyproject.toml --rootdir <repo> -m integration -s <repo>/tests/recovery
+============================= test session starts ==============================
+platform darwin -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0
+rootdir: <repo>
+configfile: services/ingestion/pyproject.toml
+plugins: platformdirs-4.14.8, cov-7.1.0, hypothesis-6.170.17, anyio-4.16.0
+collected 8 items
+
+tests/recovery/test_outage.py {"run_id": "outage-20261129T051634Z-5b37", "seed": 2378035650, "boot_id": "88ea5c60-b786-46b0-9a7b-dd43298e59cc", "outage_s": 600, "outage_started": "2026-11-29T05:17:35.073108+00:00", "outage_restored": "2026-11-29T05:27:35.304897+00:00", "windows_generated_during_outage": 120, "windows_queued_at_restore": 120, "windows_delivered_after_restore": 120, "duplicates_rejected_from_storage": 0, "outage_windows_lost": 0, "restore_to_queue_drained_s": 0.7681794999953127, "retained_during_outage": 120, "stored_within_5_min_share": 1.0, "all_retained_acked_after_s": 0.7681792919902364, "drain_rate_records_per_s": 156.21353146489818, "stored_windows_total": 144, "duplicates_stored": 0, "rejected": 0, "dropped_by_queue": 0, "recovery_limit_s": 300, "note": "simulated node; values are not validated"}
+........
+
+======================== 8 passed in 761.59s (0:12:41) =========================

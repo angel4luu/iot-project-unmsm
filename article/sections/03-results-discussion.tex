@@ -7,7 +7,7 @@
 % AD-18: the prototype was not available for the experiments. Every number below
 % comes from a simulated run manifest in experiments/manifests/ (simulated: true,
 % validation: not_validated) through `make tables`, or is quoted from one.
-% Hardware results stay as \todo{} until bench evidence exists.
+% Hardware results were not obtained; the text states that they were not run (AD-20).
 
 \subsection{Resultados de implementación}
 \label{sec:implementation}
@@ -22,7 +22,7 @@ La Fig.~\ref{fig:dashboard} muestra el tablero durante una sesión simulada: los
 \subsection{Verificación de plausibilidad de las mediciones}
 \label{sec:plausibility}
 La verificación E1 frente a la potencia de placa del foco no pudo ejecutarse, porque el canal de corriente no quedó operativo y el prototipo no estuvo disponible para los ensayos.
-\todo{Tabla de plausibilidad E1 ($V$, $\bar{P}_r$, $d_{P,r}$, repetibilidad e intervalo de confianza) y figura de lecturas con el foco encendido y apagado, cuando exista evidencia de banco.}
+Por ello no se reportan la potencia medida con el foco, su desviación respecto a la potencia de placa ni la repetibilidad entre ejecuciones.
 \input{tables/tab-algorithm}
 Como verificación parcial del cálculo, y no de la medición, el código de cálculo del firmware se ejecutó en el computador sobre seis señales sintéticas de ADC y se comparó con una implementación de referencia independiente en Python, que usa las mismas muestras y coeficientes nominales (Tabla~\ref{tab:algorithm}).
 En las cuatro señales válidas, $V_{\mathrm{RMS}}$, $I_{\mathrm{RMS}}$, $P$ y la energía coincidieron con la referencia con una diferencia absoluta máxima de \num{4,9e-7}, por debajo de su resolución de seis decimales.
@@ -41,7 +41,7 @@ Las 168 horas superaron la cobertura mínima del \SI{95}{\percent}, de modo que 
 La hora de mayor consumo identificada, el 19 de noviembre a las 18:00 con \SI{23,9}{Wh}, coincide con la hora pico programada en el simulador, que supera en \SI{17}{\percent} a la siguiente.
 El reinicio inicia un contador de energía nuevo, que se trata como una serie distinta, y solo se suman diferencias no negativas, de modo que el reinicio no se contabiliza como consumo.
 Estos patrones reflejan el perfil programado y no un consumo real; lo que se evalúa es que la agregación y la selección de $h^{*}$ los recuperen.
-\todo{Tiempo para hallar $h^{*}$ con un usuario nuevo (criterio $<\SI{2}{min}$, SC-005); ficha preparada, ensayo pendiente.}
+El tiempo que tarda un usuario nuevo en hallar $h^{*}$ en el tablero, con criterio de menos de \SI{2}{min}, no se midió.
 
 \subsection{Evaluación de comunicación y rendimiento}
 \label{sec:performance}
@@ -69,7 +69,7 @@ La alerta remota llegó al receptor de prueba en \SI{0,54}{s} como máximo.
 En una ejecución anterior con $P_{\mathrm{lim}}=\SI{22}{W}$ y $T_c=\SI{2}{s}$ la clasificación fue la misma y el máximo remoto fue de \SI{3,41}{s}, y en una verificación con un teléfono real mediante ntfy el aviso llegó en \SI{3,9}{s}, todos bajo el límite de \SI{10}{s}.
 El aviso local de \SI{0,5}{s} es el tiempo modelado por el simulador, no una medición del LED ni del zumbador.
 Con el servidor detenido, el aviso local se activó igualmente y la alerta se registró y resolvió al volver el servidor.
-\todo{E2 con el foco real (5 episodios encendido y 5 apagado) y E3--E4 con el nodo real sobre la red Wi-Fi del laboratorio.}
+E2 con el foco real y E3--E4 con el nodo real sobre la red Wi-Fi del laboratorio no se ejecutaron, de modo que los resultados de esta sección corresponden solo al nodo simulado.
 
 \subsection{Discusión comparativa con investigaciones anteriores}
 \label{sec:comparison}
@@ -91,4 +91,5 @@ Aun con el prototipo operativo, las mediciones serían no validadas: no se dispo
 La demostración prevista se limita a un lazo de \SI{12}{V} con una sola carga resistiva, sin cargas de \SI{220}{V}, inductivas ni no lineales.
 No se evalúan el factor de potencia ni la frecuencia.
 Los ensayos usan un único nodo en una red local, por lo que no se evalúan la escalabilidad ni condiciones de conectividad adversas distintas de la interrupción controlada y de un perfil Wi-Fi emulado con retardo y pérdida fijos.
+Tampoco se midió con usuarios el tiempo para identificar la hora de mayor consumo en el tablero.
 Finalmente, el conjunto de datos de siete días es sintético y sus patrones reflejan el perfil programado en el simulador, no un consumo real.

@@ -1,0 +1,233 @@
+{
+  "run_id": "outage-reboot-20261129T091645Z-659b",
+  "seed": 3293629482,
+  "reboot_seed": 1088012541,
+  "outage_s": 600,
+  "outage_started": "2026-11-29T09:17:55.723439+00:00",
+  "outage_restored": "2026-11-29T09:27:56.269813+00:00",
+  "reboot_utc": "2026-11-29T09:22:55.739887+00:00",
+  "planned_reboot_offset_in_outage_s": 300.0,
+  "old_boot_id": "b11a9186-5168-4395-8d84-d57c5a3cadfb",
+  "new_boot_id": "44352b2f-1e33-41fe-8e59-585301aa7df1",
+  "windows_generated_before_reboot": 74,
+  "windows_generated_after_reboot": 72,
+  "windows_generated_before_cut": 13,
+  "windows_generated_during_cut_before_reboot": 61,
+  "windows_generated_during_cut_after_reboot": 59,
+  "windows_generated_after_restore": 13,
+  "windows_erased_from_ram": 61,
+  "erased_windows_missing_from_storage": 61,
+  "windows_recovered_after_reboot": 59,
+  "post_reboot_recovered_within_5_min_share": 1.0,
+  "duplicates_stored": 0,
+  "duplicate_acks_after_restore": 0,
+  "energy_checkpoint": {
+    "interval_s": 60,
+    "last_successful_before_reboot": {
+      "utc": "2026-11-29T09:22:45+00:00",
+      "counter_id": "a04034dd-b5f4-4649-90c3-38bfff199284",
+      "total_Wh": 2.042115629985262
+    },
+    "at_reboot": {
+      "utc": "2026-11-29T09:22:55.739887+00:00",
+      "counter_id": "a04034dd-b5f4-4649-90c3-38bfff199284",
+      "total_Wh": 2.042115629985262
+    },
+    "uncheckpointed_total_before_reboot_Wh": 2.0986744053514994,
+    "rollback_Wh": 0.056558775366237324,
+    "restored_counter_id": "a04034dd-b5f4-4649-90c3-38bfff199284",
+    "rule": "latest successful checkpoint, same counter ID, first summary uncertain",
+    "firmware_source": [
+      {
+        "path": "firmware/components/persistence/checkpoint.c",
+        "sha256": "beacfc620080b138ca4055f0fafbea82e183a6b3425c6768d8f5ba0be6fb17fd"
+      },
+      {
+        "path": "firmware/components/persistence/include/checkpoint.h",
+        "sha256": "59fa9e3480676505c8cb18174a704aa0e91325e9195ed691e73b49af2f72d25a"
+      },
+      {
+        "path": "firmware/components/telemetry/serialize.c",
+        "sha256": "d1959e503de4eab757297a7520de7b2f083570d23456fdfe02dabbd04e76233f"
+      },
+      {
+        "path": "firmware/main/main.c",
+        "sha256": "ad4fa91accf3a8736ada352d23c88e3dc383b69ab1b2b64eedfdcf673f289a8e"
+      }
+    ]
+  },
+  "gap": {
+    "last_window_before_utc": "2026-11-29T09:17:50Z",
+    "first_window_after_utc": "2026-11-29T09:23:00.739Z",
+    "elapsed_between_stored_windows_s": 310.739,
+    "boot_change_in_storage": true,
+    "first_stored_sequence_after_reboot": 0,
+    "first_stored_quality_flags": "energy_continuity_uncertain",
+    "first_stored_counter_id": "a04034dd-b5f4-4649-90c3-38bfff199284",
+    "first_stored_energy_Wh": 2.070227,
+    "server_status_transitions": [
+      {
+        "utc": "2026-11-29T09:16:45.702Z",
+        "state": "stale"
+      },
+      {
+        "utc": "2026-11-29T09:16:50.047Z",
+        "state": "online"
+      },
+      {
+        "utc": "2026-11-29T09:18:06.468Z",
+        "state": "stale"
+      },
+      {
+        "utc": "2026-11-29T09:18:21.552Z",
+        "state": "offline"
+      },
+      {
+        "utc": "2026-11-29T09:27:56.321Z",
+        "state": "online"
+      }
+    ],
+    "server_status_contains_boot_id": false,
+    "dashboard_panel": 3,
+    "dashboard_gap_marker_utc": [
+      "2026-11-29T09:23:05+00:00"
+    ],
+    "dashboard_source": {
+      "path": "dashboards/energy-overview.json",
+      "sha256": "42fb125451bf46b46b949e6dba2c5e31f52bcabc497d8fd0e317d319601876de"
+    },
+    "pipeline_health_alerts": []
+  },
+  "mqtt_port_block": {
+    "rule": "-P FORWARD ACCEPT\n-A FORWARD -d <lab-broker>/32 -p tcp -m tcp --dport 8883 -j REJECT --reject-with tcp-reset",
+    "blocked_tcp_probe": "forwarded connection closed before TLS",
+    "restored_tcp_probe": "connected"
+  },
+  "note": "The simulator and stack share the host time basis; no NTP error is represented. Immediate simulated sync and successful NVS writes are assumed.",
+  "samples": {
+    "erased": [
+      "028c7f42-f4ea-479d-b225-1c3e96997498",
+      "057cdbe4-206c-4674-9694-502f20a984f4",
+      "0ad0e4e4-b524-476d-8bbc-ccb76a40df5b",
+      "0b2f2c3e-f642-42c1-b97b-0528d86b72a4",
+      "0c0ec0a7-8339-4c64-9d6b-84505335abe3",
+      "17d8ec10-4180-426b-af99-564469511796",
+      "1a1216e5-ec47-4f33-940a-77d9b79f4be7",
+      "1b22a445-373f-4fc3-a15c-e0bbdaff507f",
+      "1d28a8f0-6520-45d7-8cd6-6e3e18944e5a",
+      "23cb0793-1664-49c0-9092-9eef0b607087",
+      "2cefb22d-c014-4d34-90ff-4de60821776a",
+      "2d1fffa4-d6e7-4ef0-a708-18c5c59e5621",
+      "2ebd4e91-c5a5-4c35-bcd3-113225291422",
+      "33695027-1a9c-4899-af6d-74e8eb8dfdb5",
+      "3a8bf8bf-7bf8-4deb-835b-d0af7a979027",
+      "3aff1184-3795-4d1c-8db7-7f08e2cf7b3c",
+      "463bba38-86a0-4057-94e6-c35647093ba0",
+      "4b335f47-edf0-48f4-a11e-be58adf9446f",
+      "5935cb11-0dc7-49af-96bc-b349281bec38",
+      "59f3fdbe-7966-424d-b4ed-8312b6f73f08",
+      "5f9e7e66-87d9-421c-8ac4-3c2f4bd8974c",
+      "6ba409f9-2287-4369-9e4d-98cbdbadff68",
+      "6e5b271e-8a15-422d-87d8-f07da2bf6ed9",
+      "70848473-8ce4-4ec8-afa8-04114a528d14",
+      "7378145a-13dd-4a24-9ed3-489a0fe3e7b6",
+      "7481689c-b076-4d77-b1f9-2e84a2444b2d",
+      "763b04b6-64c3-4c9c-943e-2ce89e0d5226",
+      "797fb80f-e4b0-4fbe-9fe3-76c07b64861a",
+      "7dcebed6-9e45-40c4-b17c-241d3f475cbb",
+      "83c1af9a-5a10-412e-8358-b4942c33fa30",
+      "86520ab1-a65a-4fee-b78c-b86781d7d592",
+      "86baf84a-2852-4f0e-aca6-42d52a36787c",
+      "8c4b1c5c-2f12-4c67-bc0e-05bec04159fa",
+      "8e5d51da-313a-45fc-acd2-b34b08c3a9f6",
+      "8eafd655-24c3-4a6c-8f45-f20d8a219c56",
+      "8f7f3aa9-3828-4ac1-8d68-9e2d4844b5b2",
+      "99574961-9b3c-4a9f-9a7e-4cea50825087",
+      "9d49e091-80a4-45fe-b6e8-4d62d06a7371",
+      "a1152ecd-53d1-4aaf-983f-d2f4d9f3a5e7",
+      "a673842b-b7e4-4b62-92ef-a1c1cbfe47c5",
+      "abe97126-8baf-4bc6-8271-60dba8edede4",
+      "b589fcde-9727-4f84-8411-327c98f4bf03",
+      "b5aac257-a598-4478-8b7d-e2ed6b1c73dd",
+      "baec247e-fe84-4331-9728-fea0a0cf475d",
+      "bb763fe1-e467-4bc7-bb34-0a5ed39ab160",
+      "bbab2f07-1276-432f-bc48-4d113cb8868d",
+      "c4c176f4-2cac-44b9-b0fb-9126ba187284",
+      "c7b69bb8-7e12-40f5-bd03-8b23869b4012",
+      "cad2b83c-2aa7-49b3-a0ee-b9404760dbc2",
+      "ccc5e980-a76c-4b5b-a970-aeab96dbb406",
+      "cdfae779-e5ce-44e6-acf4-bf4837b475b5",
+      "d36b0370-444d-4057-bda8-b5bba878dab8",
+      "d822fdd3-4bfd-472f-a9e7-12f015ffd4ee",
+      "dc1dc92f-7dc5-48a3-885e-2765ee73242a",
+      "de4566b9-f061-44e4-9f1a-08b676e2751e",
+      "dfd0a070-c09f-4a80-b03e-75d4a1b13901",
+      "e08e90b6-7557-45bb-8eb3-56b541262445",
+      "e2d5c9d0-b1a3-4587-9df8-78fd103cf51b",
+      "e62ff593-6272-48c6-8700-c29b6673dd47",
+      "e7652dbf-8f7c-456c-a827-40684c23bd83",
+      "f0220b60-8296-4d85-b3aa-7b9da2f045ed"
+    ],
+    "recovered": [
+      "0aec00db-853b-499a-8fd2-6429c9d70f80",
+      "0d007e05-1b49-4f3a-ba14-762f29f1f01e",
+      "1452bcf0-1bd6-455e-92f5-b9c543caed95",
+      "19e1c49b-96bb-454b-8e46-93ddfed860be",
+      "1d09178b-f42d-4fbd-a264-0cccf2ac1497",
+      "27eddf0e-50a0-4b25-9e66-debbcb4e7422",
+      "2a089a76-ca16-4ea0-adff-68af6cabfb8f",
+      "31a678b7-5178-4147-8a7a-64d2f9119433",
+      "32a51765-e9bf-419c-9968-f7038a81b39e",
+      "33902d61-28de-465d-b133-3991509a131e",
+      "357a08d3-e3e0-4fd8-9975-7f468e25daeb",
+      "36cf2764-99c9-4485-9304-ae83857c474f",
+      "37a09aee-5491-480f-889c-0a99d69f98f9",
+      "3965c277-03ad-48b2-940b-c2d47a809dae",
+      "3ea34b06-28e6-497d-8072-aa2cc45c991c",
+      "3ef6aade-ddec-476e-9deb-5f227c01dc3d",
+      "3ffed4bf-a166-48c6-9df8-ce2e6a0d0635",
+      "4648eb70-d5d2-475a-83c7-0df919399db9",
+      "494e3738-e7b6-46b8-901f-1e389bce8311",
+      "50140886-6ee2-494d-9114-ee9a100b99e5",
+      "5b94d0b0-2c2c-4086-b2f5-25aef16818c1",
+      "5c8a9f1c-5e4d-4bab-a33b-d808b2e8e39f",
+      "5f28d711-e9d8-459c-8496-719736f88a49",
+      "609d48cb-e03e-4270-9fff-d88d34043002",
+      "6c9ad8da-4130-4df8-a035-0a9879813f29",
+      "6ddc7f82-9897-4ebd-9f0f-9167fc36d003",
+      "6f95d2cb-5175-4165-aa75-d0de2b40ab56",
+      "733b9a47-2598-488c-af84-cffc41d01352",
+      "7844aca0-c3ff-4482-8431-ee5bebd7f4ce",
+      "78f1effc-76df-4fa7-b5bf-9b7dd0e6edec",
+      "7e5e82f9-e8f3-49a3-998b-59eb0a1ed02e",
+      "82eb98d4-a866-47ec-abb9-d501a1fddfb5",
+      "8d601f8e-46f8-4347-99ea-aa6bb7238ea2",
+      "96ec98f9-6804-476f-aac7-f5bd0a9ede4c",
+      "977d12e0-1cc5-4af9-a6b0-29915118ac70",
+      "a54f5f10-a426-401b-a77d-2798d2b30f08",
+      "a6de3fda-7299-4989-a20d-32202b08c316",
+      "b6694a18-8608-4edc-9671-079b5259cba2",
+      "b685c62d-243e-43f9-be85-9d9cc9cf3f14",
+      "bb971ebd-0c2a-4202-9dcf-f2a925251436",
+      "bd1279d3-571b-450d-9d47-839ef60e7880",
+      "bfc9521b-e5d5-4f08-97b1-bb070b8459e1",
+      "c2755e04-e0e1-47b9-b129-27b96759d4a9",
+      "c375cbf8-ae5b-4f5c-8147-f2d63ae6054d",
+      "c67d1eca-a603-4b9c-b484-b3a849aafed0",
+      "c753cd84-78f6-4a58-94d7-969385454d52",
+      "c836ad0d-cf1c-4b5f-9566-3ece5d515807",
+      "d075cb8f-8e4f-4b5c-8748-cbbc71c7f656",
+      "d2b65662-1f0b-4391-9ea2-71421b3d3ae7",
+      "d8617415-6d7a-49ef-83ea-4637f94f54ec",
+      "d91e782e-c589-4445-aacf-aa03c36048c8",
+      "dde68a84-ed95-42d2-8004-ba88df7a434d",
+      "e40080be-a618-4aa2-a15d-39c00a0c0a4f",
+      "e89c72c9-a7ab-44c3-8d28-60e45c1e9eba",
+      "f0aca156-0062-4fae-813f-85046395b12e",
+      "f1e09e4f-1edd-4995-8cfd-50525d6b6bff",
+      "fa556b91-bda8-41e6-9eda-eaa338e50657",
+      "ff8b5a63-cb73-4972-8b7e-64f585c5e815",
+      "ff93f1e0-7298-4f1a-b553-06b1c3795b87"
+    ]
+  }
+}

@@ -1,0 +1,687 @@
+{
+  "run_id": "us3-20261129T100546Z-e39c",
+  "seed": 2889078252,
+  "simulated": true,
+  "validation": "not_validated",
+  "config": {
+    "config_version": 4,
+    "limit_W": 15.0,
+    "clear_below_W": 14.25,
+    "confirm_ms": 10000,
+    "clear_ms": 5000,
+    "nominal_bulb_on_W": 20.4,
+    "nominal_below_W": 13.5,
+    "nominal_baseline_W": 9.0,
+    "episode_duration_s": 20,
+    "sustained_above_s": 12,
+    "brief_surge_above_s": 9,
+    "relative_window_power_noise_stddev": 0.005
+  },
+  "episodes": {
+    "total": 60,
+    "sustained": 20,
+    "surge": 20,
+    "below": 20
+  },
+  "episode_results": [
+    {
+      "episode": 1,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:05:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "12a28517-ae8f-49a6-bf64-d90fc033ba97",
+          "remote_alert_s": 0.5375595092773438
+        }
+      ]
+    },
+    {
+      "episode": 2,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:06:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 3,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:06:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 4,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:06:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "8c702ea2-43d9-4227-9bb4-66641be6e313",
+          "remote_alert_s": 0.24058008193969727
+        }
+      ]
+    },
+    {
+      "episode": 5,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:07:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 6,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:07:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 7,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:07:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "eea5e970-2698-4b9e-a658-87d2b7c6e4d2",
+          "remote_alert_s": 0.4211101531982422
+        }
+      ]
+    },
+    {
+      "episode": 8,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:08:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 9,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:08:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 10,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:08:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "07fbdef4-01ab-4ebb-a4fc-c0c5f4318e04",
+          "remote_alert_s": 0.12906384468078613
+        }
+      ]
+    },
+    {
+      "episode": 11,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:09:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 12,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:09:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 13,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:09:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "5f49f3fb-0eb8-42b8-8f9f-bad8a9c6a840",
+          "remote_alert_s": 0.3388538360595703
+        }
+      ]
+    },
+    {
+      "episode": 14,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:10:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 15,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:10:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 16,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:10:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "30f1122d-5e4e-4d26-9745-463478574650",
+          "remote_alert_s": 0.030861854553222656
+        }
+      ]
+    },
+    {
+      "episode": 17,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:11:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 18,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:11:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 19,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:11:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "bfeb7612-5f5a-4e1d-8ce7-3af6ad845d2c",
+          "remote_alert_s": 0.23004150390625
+        }
+      ]
+    },
+    {
+      "episode": 20,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:12:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 21,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:12:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 22,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:12:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "2efda2d3-cfcb-45b8-a03d-13c594e3b459",
+          "remote_alert_s": 0.45567822456359863
+        }
+      ]
+    },
+    {
+      "episode": 23,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:13:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 24,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:13:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 25,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:13:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "1b6baec9-1b43-4456-b2ed-1c1f2799f319",
+          "remote_alert_s": 0.10260939598083496
+        }
+      ]
+    },
+    {
+      "episode": 26,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:14:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 27,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:14:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 28,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:14:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "02e47e7e-b3ea-4758-95b4-939effa5b0c3",
+          "remote_alert_s": 0.39634227752685547
+        }
+      ]
+    },
+    {
+      "episode": 29,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:15:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 30,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:15:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 31,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:15:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "d478c292-6b4e-4a8b-98de-be3359b52ca9",
+          "remote_alert_s": 0.14808297157287598
+        }
+      ]
+    },
+    {
+      "episode": 32,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:16:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 33,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:16:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 34,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:16:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "2a8f93d3-639f-46cc-8dd1-aab1c1af06eb",
+          "remote_alert_s": 0.29258131980895996
+        }
+      ]
+    },
+    {
+      "episode": 35,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:17:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 36,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:17:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 37,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:17:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "d61a468a-744f-434a-b277-5b35bf065b6a",
+          "remote_alert_s": 0.5335860252380371
+        }
+      ]
+    },
+    {
+      "episode": 38,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:18:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 39,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:18:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 40,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:18:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "45808157-e8c4-4d3c-b858-2c74aafe13e8",
+          "remote_alert_s": 0.25311899185180664
+        }
+      ]
+    },
+    {
+      "episode": 41,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:19:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 42,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:19:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 43,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:19:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "40fe39dd-ad3b-421b-91fa-14bd3d518a1d",
+          "remote_alert_s": 0.45920586585998535
+        }
+      ]
+    },
+    {
+      "episode": 44,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:20:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 45,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:20:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 46,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:20:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "a69358be-e8f3-40fb-894e-df46a94f673f",
+          "remote_alert_s": 0.1252303123474121
+        }
+      ]
+    },
+    {
+      "episode": 47,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:21:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 48,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:21:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 49,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:21:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "7b491380-6063-4dd3-b652-63ca144ce91e",
+          "remote_alert_s": 0.3287796974182129
+        }
+      ]
+    },
+    {
+      "episode": 50,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:22:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 51,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:22:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 52,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:22:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "f079a34f-2b6c-4f54-9f16-5b197c88b8d0",
+          "remote_alert_s": 0.039421796798706055
+        }
+      ]
+    },
+    {
+      "episode": 53,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:23:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 54,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:23:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 55,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:23:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "b9f265f2-c35a-4e88-b3f8-fc8f0e24cd99",
+          "remote_alert_s": 0.2907137870788574
+        }
+      ]
+    },
+    {
+      "episode": 56,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:24:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 57,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:24:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 58,
+      "kind": "sustained",
+      "start_utc": "2026-11-29T10:24:51+00:00",
+      "classification": "TP",
+      "local_warning_s": [
+        0.5
+      ],
+      "remote_alerts": [
+        {
+          "alert_id": "408aab41-af73-4d15-96d5-8b85e14bd575",
+          "remote_alert_s": 0.4636659622192383
+        }
+      ]
+    },
+    {
+      "episode": 59,
+      "kind": "surge",
+      "start_utc": "2026-11-29T10:25:11+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    },
+    {
+      "episode": 60,
+      "kind": "below",
+      "start_utc": "2026-11-29T10:25:31+00:00",
+      "classification": "TN",
+      "local_warning_s": [],
+      "remote_alerts": []
+    }
+  ],
+  "classification_basis": "sustained excess expected; any server threshold alert observed",
+  "confusion_matrix": {
+    "TP": 20,
+    "FN": 0,
+    "FP": 0,
+    "TN": 40
+  },
+  "unassigned_remote_alerts": {},
+  "events_sent": {
+    "threshold_cleared": 20,
+    "threshold_entered": 20
+  },
+  "threshold_alerts": 20,
+  "alerted_episode_kinds": {
+    "sustained": 20
+  },
+  "resolved": 20,
+  "pipeline_health_alerts": 0,
+  "webhook_deliveries": 24,
+  "local_warning_s": {
+    "basis": "simulated node timing (confirming block + 0.5 s display refresh)",
+    "count": 20,
+    "mean": 0.5,
+    "p50": 0.5,
+    "p95": 0.5,
+    "max": 0.5
+  },
+  "remote_alert_s": {
+    "basis": "node event time to fake webhook receipt",
+    "count": 20,
+    "mean": 0.29085437059402464,
+    "p50": 0.2916475534439087,
+    "p95": 0.5335860252380371,
+    "max": 0.5375595092773438
+  },
+  "latency_bounds_s": {
+    "local": 2.0,
+    "remote": 10.0
+  }
+}

@@ -85,7 +85,8 @@ infrastructure/secrets/*
 *.sqlite
 *.sqlite-*
 *.sqlite3
-experiments/data/
+# experiments/data/ is tracked (2026-11-29): raw evidence behind the article tables.
+!experiments/data/**/*.log
 
 # ESP-IDF outputs and machine-local configuration
 firmware/build/

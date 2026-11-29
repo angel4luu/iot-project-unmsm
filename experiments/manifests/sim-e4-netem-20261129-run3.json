@@ -86,7 +86,9 @@
     },
     {
       "path": "experiments/data/sim-e4-netem-20261129-run3/pytest.log",
-      "sha256": "fa2cf209b5746e6d710bf4f2317deaab534298da6f921ab45aaad413d1729933"
+      "sha256": "1236f60d3496e20444a66babfd782454dcbb8b0109d1d8fb329be341d0413e8a",
+      "original_sha256": "fa2cf209b5746e6d710bf4f2317deaab534298da6f921ab45aaad413d1729933",
+      "redaction": "absolute repository path replaced by <repo> before publishing (2026-11-29); content otherwise unchanged"
     }
   ],
   "metrics": {

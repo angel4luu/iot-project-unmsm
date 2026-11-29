@@ -1,0 +1,871 @@
+{
+  "run_id": "outage-20261129T094116Z-683d",
+  "seed": 4153501313,
+  "boot_id": "a9ebce96-cb99-48ec-ba01-f7d7ff654c10",
+  "outage_s": 600,
+  "outage_started": "2026-11-29T09:42:17.759387+00:00",
+  "outage_restored": "2026-11-29T09:52:18.233853+00:00",
+  "windows_generated_during_outage": 120,
+  "windows_queued_at_restore": 120,
+  "windows_delivered_after_restore": 120,
+  "duplicates_rejected_from_storage": 0,
+  "outage_windows_lost": 0,
+  "restore_to_queue_drained_s": 10.223562667000806,
+  "retained_during_outage": 120,
+  "stored_within_5_min_share": 1.0,
+  "all_retained_acked_after_s": 10.22356137499446,
+  "drain_rate_records_per_s": 11.73759276229366,
+  "stored_windows_total": 146,
+  "duplicates_stored": 0,
+  "rejected": 0,
+  "dropped_by_queue": 0,
+  "recovery_limit_s": 300,
+  "note": "simulated node; values are not validated",
+  "mqtt_port_block": {
+    "rule": "-P FORWARD ACCEPT\n-A FORWARD -d <lab-broker>/32 -p tcp -m tcp --dport 8883 -j REJECT --reject-with tcp-reset",
+    "blocked_tcp_probe": "forwarded connection closed before TLS",
+    "restored_tcp_probe": "connected"
+  },
+  "samples": [
+    {
+      "message_id": "0895fc32-e279-4aca-9fe0-4493c9b8584d",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.8521523749950575
+    },
+    {
+      "message_id": "09003532-55bc-4405-a3aa-a0b23424d0d0",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 2.305539791996125
+    },
+    {
+      "message_id": "0a0c314b-8082-4775-9ada-c9c0f2d975ba",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 7.326500916999066
+    },
+    {
+      "message_id": "0c46d1dc-7b54-4b94-a76c-f09f6ce7dbbc",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 9.617917291994672
+    },
+    {
+      "message_id": "0ddca4ec-c1fd-4136-a49f-a17be8a0db9d",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 10.223431708000135
+    },
+    {
+      "message_id": "0e8d6ec6-3d04-4ba6-bc06-f30ae18310b1",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 6.403986624995014
+    },
+    {
+      "message_id": "0ee42f35-a1df-444b-bff8-f50120ae97c4",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 4.948437999992166
+    },
+    {
+      "message_id": "0f3f81ef-c86d-4df1-aff6-037574538930",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 5.701121124991914
+    },
+    {
+      "message_id": "103a1c7a-bf1c-4129-92a2-4bbaa7c0c125",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.6021274999948218
+    },
+    {
+      "message_id": "11f04269-52fc-4745-b310-509425124658",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.054590250001638
+    },
+    {
+      "message_id": "13d58bce-d108-4a0a-85f6-dc5cd1b87e41",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 9.617917291994672
+    },
+    {
+      "message_id": "1485e9c5-6d4f-4d78-bb38-367d33dfa171",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 4.948437999992166
+    },
+    {
+      "message_id": "153dcc5b-ee51-4c20-b1ca-678f65fe944b",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.6021274999948218
+    },
+    {
+      "message_id": "154275b7-60bc-4fc9-9b6f-6e2580200d82",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.054590250001638
+    },
+    {
+      "message_id": "16ac4f7d-ea09-45d2-aa89-17290e8d8ee1",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.6021274999948218
+    },
+    {
+      "message_id": "190f9022-c5c5-43b2-a823-eddf3fb0743e",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 6.403986624995014
+    },
+    {
+      "message_id": "1a8ed640-b5d1-40da-a08f-4f9209dcb46d",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.6021274999948218
+    },
+    {
+      "message_id": "1adf8b43-1475-4cce-b9ed-5aa52bc3509b",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.054590250001638
+    },
+    {
+      "message_id": "1aeadc98-a3ca-4026-932a-f572922b7bb5",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 4.948437999992166
+    },
+    {
+      "message_id": "1e0e3838-b034-4e4d-abeb-60a567265895",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 5.701121124991914
+    },
+    {
+      "message_id": "1f756fe6-4f4e-4f82-b55b-26906a05ec47",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 9.617917291994672
+    },
+    {
+      "message_id": "20ea13a6-6454-4154-bc78-a11549580afb",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 4.948437999992166
+    },
+    {
+      "message_id": "21758ba9-76c7-4d77-8e8c-41585a034a34",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 7.326500916999066
+    },
+    {
+      "message_id": "29b09bd3-c0a9-41d2-85e0-5754cfbdf306",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.850103457996738
+    },
+    {
+      "message_id": "2b74c4ba-fbca-4215-9cb3-68d979b6f0ae",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.0201065829896834
+    },
+    {
+      "message_id": "354ce8e4-aba5-4288-8928-6aeda8e156e7",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.0201065829896834
+    },
+    {
+      "message_id": "357c2c0b-ad36-4b98-b9c1-d3f5f4078b49",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.8521523749950575
+    },
+    {
+      "message_id": "35df9f7b-eb40-486a-8cee-2c1bc9b144ec",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.084097500002827
+    },
+    {
+      "message_id": "363ec9ff-a568-430e-b9fd-ecdabd547c98",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.0201065829896834
+    },
+    {
+      "message_id": "3d2f0d06-adef-423a-8d65-db3708671e44",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.084097500002827
+    },
+    {
+      "message_id": "3e8276ef-03f8-4da2-914a-f49a0c51c4c2",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.8521523749950575
+    },
+    {
+      "message_id": "415e56cd-f8b8-4318-bbaa-7efd51f2d034",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 7.326500916999066
+    },
+    {
+      "message_id": "427896a6-a6fc-459d-b179-ec3368c96748",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 2.305539791996125
+    },
+    {
+      "message_id": "435dae11-4373-4cbc-9e2a-2df451d6ecf1",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.850103457996738
+    },
+    {
+      "message_id": "438e0a12-7c04-4817-886b-f56b02c97dbf",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 9.617917291994672
+    },
+    {
+      "message_id": "43fa22a0-2d82-405d-939d-80ea06e40a52",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 9.617917291994672
+    },
+    {
+      "message_id": "44698ddb-c614-41d2-b41f-ce45410e7649",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 4.948437999992166
+    },
+    {
+      "message_id": "45cd119e-a7c9-49b8-b2ce-54707fa5a7aa",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.8521523749950575
+    },
+    {
+      "message_id": "4acc7f5c-3346-4e00-95fd-093d611e6268",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.054590250001638
+    },
+    {
+      "message_id": "4cef12a7-d9d3-4e57-bfec-04d9550e9f0e",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 6.403986624995014
+    },
+    {
+      "message_id": "4e070938-6d4a-4578-b4ad-3c39cf906d1f",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.850103457996738
+    },
+    {
+      "message_id": "4e23b153-c2f3-4174-ab1d-312013141e5c",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 7.326500916999066
+    },
+    {
+      "message_id": "4fb0f7ae-cca6-49a5-b1d9-af1c87fb0c08",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 6.403986624995014
+    },
+    {
+      "message_id": "516de51e-a022-4f9f-a8ce-6ea05efc0460",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 4.948437999992166
+    },
+    {
+      "message_id": "5191b70f-61e5-48a2-be28-e2e7807db559",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.850103457996738
+    },
+    {
+      "message_id": "52035242-e397-428c-a6a8-42a6b41debc4",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 5.701121124991914
+    },
+    {
+      "message_id": "5583bcb6-1af4-4659-bf62-d37ec5e6ec67",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.054590250001638
+    },
+    {
+      "message_id": "58702b7f-9097-44d6-9ec1-a7d13ca1b376",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 6.403986624995014
+    },
+    {
+      "message_id": "5b42291a-c45e-4c93-bc79-4db129d4a907",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.6021274999948218
+    },
+    {
+      "message_id": "5eb2b29d-23a4-4048-97b9-15dd4e987d36",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.054590250001638
+    },
+    {
+      "message_id": "5f3d0573-04be-4da0-939c-71b5675918d3",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 9.617917291994672
+    },
+    {
+      "message_id": "61486d56-0d50-485e-aa04-c6fb35b28457",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.8521523749950575
+    },
+    {
+      "message_id": "6206e836-f72d-4375-8c24-c74c9b7c26d9",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.6021274999948218
+    },
+    {
+      "message_id": "65a8f1de-6477-45ea-a19b-01cb5872d091",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.8521523749950575
+    },
+    {
+      "message_id": "65bc7738-6ed6-4f2d-bbb3-1175edec6615",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 10.223431708000135
+    },
+    {
+      "message_id": "6c71a762-7741-4d8b-9984-a1b873cca8c6",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 2.305539791996125
+    },
+    {
+      "message_id": "72ccab65-8b6d-45e5-bde5-382786d85b6b",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 10.223431708000135
+    },
+    {
+      "message_id": "743106e3-15c9-4369-b349-7c5a62f8380c",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.0201065829896834
+    },
+    {
+      "message_id": "74f116db-d86e-4928-aeea-53497ad06617",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.0201065829896834
+    },
+    {
+      "message_id": "7627203d-8894-4db1-8fb0-70c28c51a157",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.084097500002827
+    },
+    {
+      "message_id": "76c603c4-934c-4a0f-bd00-a5439fcabcf1",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.850103457996738
+    },
+    {
+      "message_id": "7826222f-6b14-4559-a111-c53b9eb6c6f6",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 5.701121124991914
+    },
+    {
+      "message_id": "78853a56-2ae3-4e99-b2d4-e31a409fc717",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.6021274999948218
+    },
+    {
+      "message_id": "79b60698-447f-4aef-bbf3-81fee0c613a2",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.0201065829896834
+    },
+    {
+      "message_id": "7b6cb035-e6e6-49ec-bbb4-06a60a77d79e",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 2.305539791996125
+    },
+    {
+      "message_id": "840f98fa-23b0-4c7c-b673-3ad31c5d522d",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 2.305539791996125
+    },
+    {
+      "message_id": "85511f0b-7bf9-4a5d-8083-1b749b0ab6e6",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 2.305539791996125
+    },
+    {
+      "message_id": "88a0c7c0-a99d-400e-a64e-a169607e57cf",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.054590250001638
+    },
+    {
+      "message_id": "892c70be-e3e8-4fe7-803c-508a3a32e518",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 5.701121124991914
+    },
+    {
+      "message_id": "92bb6ba8-9e13-42ea-8759-d44d9e836474",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 6.403986624995014
+    },
+    {
+      "message_id": "97e2b437-dbd5-46be-8c4b-4af272aa5fe9",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 2.305539791996125
+    },
+    {
+      "message_id": "97ede16b-1573-4482-b8ba-7b26c12cb0be",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.054590250001638
+    },
+    {
+      "message_id": "9f68e2e7-7f25-4cd9-b852-3ca9550b5767",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 5.701121124991914
+    },
+    {
+      "message_id": "a35054bc-6b0f-440b-b25a-7d32a9615ff7",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.8521523749950575
+    },
+    {
+      "message_id": "a5acca80-90bf-4690-ad2a-41e6b883fc18",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.850103457996738
+    },
+    {
+      "message_id": "a88fe799-2a1e-4eda-bc09-ab6e1e28cfee",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 9.617917291994672
+    },
+    {
+      "message_id": "a920948e-ff0f-45a0-aa59-80e2dff705ac",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.054590250001638
+    },
+    {
+      "message_id": "a9d3897d-2e74-43f1-b0c4-676161d4ec29",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.6021274999948218
+    },
+    {
+      "message_id": "ab5edffc-b1cf-4cdf-af55-04cfcdfc6b49",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.084097500002827
+    },
+    {
+      "message_id": "ac4207f1-eb39-48fb-8ed3-f142a9df91f8",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 7.326500916999066
+    },
+    {
+      "message_id": "b16bdf1d-3544-4147-bd1f-1ee3a87bf769",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.850103457996738
+    },
+    {
+      "message_id": "b20998fa-1f74-4129-b1d2-ae103b734aa9",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 4.948437999992166
+    },
+    {
+      "message_id": "b3cc9e99-8680-4da0-aa8d-a73b66462846",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 2.305539791996125
+    },
+    {
+      "message_id": "b737772c-b324-4469-ae2c-0169f0302f88",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.084097500002827
+    },
+    {
+      "message_id": "baa85996-0b29-43f8-a0fe-f3b90d1edd75",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 7.326500916999066
+    },
+    {
+      "message_id": "beacfeed-76ef-4d7a-9e77-b7fca38d570c",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 5.701121124991914
+    },
+    {
+      "message_id": "c289c184-7b44-4eac-9a7a-2380f13333e1",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 2.305539791996125
+    },
+    {
+      "message_id": "c7af554e-ebcc-4c61-a476-c4024116f464",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.8521523749950575
+    },
+    {
+      "message_id": "c8646560-88ae-4575-af86-892803420ee8",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 4.948437999992166
+    },
+    {
+      "message_id": "c896c368-efad-4a75-8c99-a5c28ad46100",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.8521523749950575
+    },
+    {
+      "message_id": "caa75216-941c-4565-b360-f8c40b20f63f",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.0201065829896834
+    },
+    {
+      "message_id": "cdd4502b-9ddf-49be-9902-b597d1a27952",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 7.326500916999066
+    },
+    {
+      "message_id": "cfe2e73e-58dc-4528-ab66-46118d03efad",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 7.326500916999066
+    },
+    {
+      "message_id": "d0d0d584-02f9-4717-bb5f-e8c5d412c4e2",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 5.701121124991914
+    },
+    {
+      "message_id": "d2fa2be7-5039-471d-b2c5-eafac1f9acf9",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.6021274999948218
+    },
+    {
+      "message_id": "d3f67d8a-0706-4ed5-9b04-f15bc50d95de",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.0201065829896834
+    },
+    {
+      "message_id": "dac6f327-1fe2-4510-80d0-95a58ab861f7",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 7.326500916999066
+    },
+    {
+      "message_id": "dbdc0c78-302d-4104-a45b-7d3b44ed5f82",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 10.223431708000135
+    },
+    {
+      "message_id": "dd831d66-7b75-40c1-b72e-d646b11d156c",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 6.403986624995014
+    },
+    {
+      "message_id": "de0cc733-d572-43ff-8485-62d9ed46cbcb",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 5.701121124991914
+    },
+    {
+      "message_id": "de24805e-29da-44ec-880a-02456f27ff5c",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 2.305539791996125
+    },
+    {
+      "message_id": "e0575c28-ce64-4303-9bdc-66ba476152cc",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 4.948437999992166
+    },
+    {
+      "message_id": "e13e1d14-d3c9-4858-88b9-f40d3aa67eed",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 1.0201065829896834
+    },
+    {
+      "message_id": "e3cc8049-ff2a-4069-96c7-a00e7afe60a4",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.084097500002827
+    },
+    {
+      "message_id": "e3df3f20-5d36-4a73-b730-e091dc3d0fc3",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.850103457996738
+    },
+    {
+      "message_id": "e7fbbbf8-e36f-406b-b6ff-64ee566776e2",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 10.223431708000135
+    },
+    {
+      "message_id": "e8ddc5cd-d214-4e95-a3b3-58e002473c4e",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 6.403986624995014
+    },
+    {
+      "message_id": "eb6689f3-041e-4da5-a1fb-17c0573c7477",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.054590250001638
+    },
+    {
+      "message_id": "ec99c0f1-a2e2-427a-8ee9-80674d3bba25",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 9.617917291994672
+    },
+    {
+      "message_id": "ede569c0-b177-43c1-bd44-97a495257c1b",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.850103457996738
+    },
+    {
+      "message_id": "f1dda574-3d88-446c-b8a7-947157542ef6",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.084097500002827
+    },
+    {
+      "message_id": "f2fe2375-de62-4747-90c4-205996b3d22b",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 9.617917291994672
+    },
+    {
+      "message_id": "f356e29c-1b51-4eea-bcd0-1f8aef60a1a3",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.084097500002827
+    },
+    {
+      "message_id": "f69ad75d-5e4b-4ce7-90a8-a8a1ff37bee2",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 3.8521523749950575
+    },
+    {
+      "message_id": "f85c3b46-8c44-4d5f-894f-3d6250ec130c",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 10.223431708000135
+    },
+    {
+      "message_id": "f89b1a41-c2ab-4abd-bbe9-566bfa5cb1ad",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 6.403986624995014
+    },
+    {
+      "message_id": "f9861aef-2233-4247-99bb-0a85176c0e70",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 5.701121124991914
+    },
+    {
+      "message_id": "fcd7be21-4d89-42c1-953a-c95172be9569",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 6.403986624995014
+    },
+    {
+      "message_id": "ff03781a-5ad1-4055-b8c3-a1ec3ae06d1f",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.084097500002827
+    },
+    {
+      "message_id": "ff4a1a55-1946-49d7-8276-79fe562fa432",
+      "queued_at_restore": true,
+      "stored": true,
+      "ack_status": "accepted",
+      "restore_to_ack_s": 8.084097500002827
+    }
+  ]
+}

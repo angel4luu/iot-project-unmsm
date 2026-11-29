@@ -727,7 +727,9 @@
     },
     {
       "path": "experiments/data/sim-alg-20261129/firmware-test.log",
-      "sha256": "8073ef8b83414ef0ea93617451002635ea969359c2d1db4b4e3bca1e796552d5"
+      "sha256": "8880b55545fbc5b379265ac82659112da43f9944af737e5555cdb73205e3d6a4",
+      "original_sha256": "8073ef8b83414ef0ea93617451002635ea969359c2d1db4b4e3bca1e796552d5",
+      "redaction": "absolute repository path replaced by <repo> before publishing (2026-11-29); content otherwise unchanged"
     },
     {
       "path": "experiments/data/sim-alg-20261129/host-fixtures.csv",
