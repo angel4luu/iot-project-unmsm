@@ -29,6 +29,12 @@
 
 % Drafting helper; remove all \todo{} before submission.
 \newcommand{\todo}[1]{\textcolor{red}{[PENDIENTE: #1]}}
+% AD-21: the text is written for the bench prototype. A result that still comes from
+% the simulator, or is not yet measured (\textemdash), is wrapped in \prov{} and shown
+% in blue; \provnote explains the color once. `make final` refuses both markers, so
+% the paper cannot be submitted until bench results replace every one of them.
+\DeclareRobustCommand{\prov}[1]{\textcolor{blue}{#1}}
+\newcommand{\provnote}{\footnote{\prov{Los valores en azul son preliminares y se reemplazarán por los de las ejecuciones en el banco.}}}
 
 \begin{document}
 
@@ -44,9 +50,10 @@
 \begin{abstract}
 El monitoreo continuo del consumo eléctrico requiere datos fiables, entregados con baja latencia y sin pérdidas ante fallas de comunicación.
 Este trabajo presenta el diseño, la implementación y la evaluación de un sistema IoT de bajo costo para un circuito monofásico controlado: un nodo ESP32-S3 con sensor ACS712 y adaptador CA-CA calcula la potencia activa como media de $v\cdot i$ y envía resúmenes de \SI{5}{s} por MQTT~5 con TLS mutuo a una ingesta idempotente con InfluxDB, SQLite y Grafana, con alertas por umbral confirmadas.
-Como el prototipo físico no estuvo disponible para los ensayos, la cadena se evaluó con un nodo simulado sobre el servidor real.
-En seis ejecuciones de \SI{1}{h}, con enlace local y con un enlace Wi-Fi emulado con pérdida del \SI{1}{\percent}, cada ventana se almacenó una sola vez y la consulta del panel ocurrió en \SI{1,1}{s} como máximo; tras cortes de \SI{10}{min} se recuperaron todas las ventanas retenidas sin duplicados, y un reinicio durante el corte dejó un hueco marcado; los 60 episodios de alerta con los parámetros del foco se clasificaron correctamente, sin falsas alarmas por picos breves; y en un conjunto de siete días se identificó la hora pico programada.
-Las mediciones no están validadas frente a un instrumento de referencia y la verificación en hardware queda pendiente.
+\prov{En seis ejecuciones de \SI{1}{h}, con la red sana y con una red degradada con pérdida del \SI{1}{\percent}, cada ventana se almacenó una sola vez y la consulta del panel ocurrió en \SI{1,1}{s} como máximo; tras cortes de \SI{10}{min} se recuperaron todas las ventanas retenidas sin duplicados, y un reinicio durante el corte dejó un hueco marcado.}
+\prov{Con el foco, la potencia media se desvió \textemdash{}~\% de la de placa.}
+Los 60 episodios de alerta del simulador se clasificaron correctamente, sin falsas alarmas por picos breves, y en un conjunto sintético de siete días se identificó la hora pico programada.
+Las mediciones no están validadas frente a un instrumento de referencia, por lo que la potencia solo se verifica por plausibilidad.
 \end{abstract}
 
 \begin{IEEEkeywords}

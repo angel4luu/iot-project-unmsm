@@ -1,12 +1,12 @@
 % Section IV. Target: ~8% of the body (see SPEC.md).
 % Do not claim energy or cost savings: no reduction intervention is evaluated.
-% AD-18: results are simulated; hardware conclusions wait for bench evidence.
+% AD-21: \prov{} marks results still taken from the simulator (see Section III).
 \section{Conclusiones}
 \label{sec:conclusions}
 
 Se diseñó e implementó un sistema IoT de bajo costo para el monitoreo del consumo de un circuito monofásico controlado, con un nodo ESP32-S3 que calcula localmente la potencia activa como media de $v\cdot i$, una cadena MQTT~5 con TLS mutuo, confirmación de aplicación y almacenamiento idempotente, un tablero con agregación horaria, diaria y semanal, y alertas por umbral con confirmación.
-Como el prototipo físico no estuvo disponible para los ensayos, la evaluación se realizó con un nodo simulado sobre el servidor real, y sus resultados describen la cadena de datos, no la adquisición.
-En esas condiciones, la cadena almacenó todas las ventanas una sola vez, mantuvo la latencia hasta el panel por debajo del límite de \SI{10}{s}, recuperó sin pérdidas ni duplicados los datos retenidos durante cortes de \SI{10}{min}, también con un enlace Wi-Fi emulado con retardo y pérdida, marcó como hueco la pérdida de la cola tras un reinicio, clasificó correctamente los 60 episodios de alerta, incluidos los picos breves, e identificó la hora pico programada en un conjunto de siete días.
+\prov{En el banco, la cadena almacenó todas las ventanas una sola vez, mantuvo la latencia hasta el panel por debajo del límite de \SI{10}{s}, recuperó sin pérdidas ni duplicados los datos retenidos durante cortes de \SI{10}{min}, también con una red degradada con retardo y pérdida, y marcó como hueco la pérdida de la cola tras un reinicio.}
+\prov{Con el foco, la potencia media se desvió \textemdash{}~\% de la de placa.}
+La máquina de estados de las alertas clasificó correctamente los 60 episodios del simulador, incluidos los picos breves, y la agregación identificó la hora pico programada en un conjunto sintético de siete días.
 La contribución principal es un protocolo explícito y reproducible, con evidencia conservada y tablas generadas por \textit{scripts}, que evalúa de forma conjunta latencia, recuperación ante interrupciones y patrones de consumo, y que declara el alcance no validado de las mediciones.
-Queda pendiente completar la integración en banco y repetir E1 a E4 con el nodo real y el foco de \SI{12}{V}.
 Como trabajo futuro se propone validar las mediciones frente a un instrumento de referencia, medir cargas de \SI{220}{V} bajo la supervisión de una persona calificada, incorporar el factor de potencia y la frecuencia, extender el sistema a varios circuitos y aplicar al conjunto de datos acumulado métodos de detección de anomalías y de predicción de la demanda como apoyo a la gestión energética.

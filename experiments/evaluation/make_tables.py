@@ -1,4 +1,12 @@
-"""Generate the article's simulation tables and figure from recorded manifests."""
+"""Generate the article's result tables and figure from recorded manifests.
+
+Bench manifests (`e3-...`, `simulated: false`) take precedence over simulator
+manifests (`sim-e3-...`). Until they exist, hardware-dependent results (E3, E4, the
+local warning and server-down case of E2, the bulb episodes) come from the simulator
+and are wrapped in `\\prov{}`, which the article highlights and `make -C article final`
+refuses (AD-21). The 60 simulator episodes of E2, the E5 data set, and the calculation
+check are synthetic by design (plan > Experiments) and are not marked.
+"""
 
 import argparse
 import csv
@@ -14,7 +22,8 @@ from statistics import mean
 
 from experiments.evaluation.provenance import REPO, file_record
 
-SIMULATED = "datos simulados, no validados"
+SYNTHETIC = "datos sintéticos"
+DASH = r"\textemdash"
 STATS = (("Media", "mean"), ("P50", "p50"), ("P95", "p95"), ("Máximo", "max"))
 
 
@@ -34,6 +43,15 @@ def number(value: float | int | None, unit: str | None = None) -> str:
     return rf"\SI{{{numeral}}}{{{unit}}}" if unit else rf"\num{{{numeral}}}"
 
 
+def provisional(runs: list[dict]) -> bool:
+    return any(run.get("simulated") is True for run in runs)
+
+
+def mark(cell: str, on: bool) -> str:
+    """Highlight a result cell that still comes from the simulator."""
+    return rf"\prov{{{cell}}}" if on and cell and cell != DASH else cell
+
+
 def percent(value: float | None) -> str:
     return number(None if value is None else 100 * value, r"\percent")
 
@@ -51,10 +69,10 @@ def load(path: Path, experiment: str) -> dict:
     manifest = json.loads(path.read_text(encoding="utf-8"))
     if (
         manifest["experiment"] != experiment
-        or manifest["simulated"] is not True
+        or manifest.get("simulated") not in (True, False)
         or manifest["validation"] != "not_validated"
     ):
-        raise ValueError(f"{path} is not labeled as {experiment} simulation evidence")
+        raise ValueError(f"{path} is not labeled as {experiment} evidence")
     return manifest
 
 
@@ -70,12 +88,12 @@ def tabular(columns: str, heading: list[str], rows: list[list[str]]) -> list[str
     ]
 
 
-def table(label: str, caption: str, lines: list[str]) -> str:
+def table(label: str, caption: str, lines: list[str], kind: str | None = None) -> str:
     return "\n".join(
         [
             r"\begin{table}[!t]",
             r"\centering",
-            rf"\caption{{{caption} ({SIMULATED}).}}",
+            rf"\caption{{{caption}{f' ({kind})' if kind else ''}.}}",
             rf"\label{{{label}}}",
             r"\footnotesize",
             r"\setlength{\tabcolsep}{3pt}",
@@ -184,6 +202,7 @@ def performance(
         fmt=seconds,
     )
 
+    reboot_start = len(rows)
     if reboot is not None:
         m = reboot.get("metrics") or {}
         rows.append(["E4 con reinicio", "Aprobado" if reboot["passed"] else "Fallido", dash])
@@ -211,15 +230,26 @@ def performance(
                 dash,
             ]
         )
+    flags = (provisional(e3 + e4), provisional(e3_wifi + e4_wifi))
+    rebooted = reboot is not None and provisional([reboot])
+    for index, row in enumerate(rows):
+        if index >= reboot_start:
+            row[1] = mark(row[1], rebooted)
+        elif extended:
+            row[1], row[2] = mark(row[1], flags[0]), mark(row[2], flags[1])
+        else:
+            row[2] = mark(row[2], flags[0])
     if extended:
-        body = tabular(r"@{}p{.59\columnwidth}rr@{}", ["Métrica", "Local", "Wi-Fi emulado"], rows)
-        if e4_wifi:
+        body = tabular(
+            r"@{}p{.59\columnwidth}rr@{}", ["Métrica", "Red sana", "Red degradada"], rows
+        )
+        if e3_wifi or e4_wifi:
             body.extend(
                 [
                     r"\par\smallskip",
-                    r"\parbox{\columnwidth}{\footnotesize E4 local sin reinicio: se cerró la "
-                    "conexión MQTT del nodo simulado. E4 con reinicio y en Wi-Fi emulado: además "
-                    r"se bloqueó el puerto \num{8883} en un enrutador intermedio.}",
+                    r"\parbox{\columnwidth}{\footnotesize Red degradada: retardo, fluctuación "
+                    "y pérdida de paquetes aplicados en el enrutador. En E4 se bloqueó el puerto "
+                    r"\num{8883} durante \SI{10}{\minute}.}",
                 ]
             )
     else:
@@ -232,7 +262,7 @@ def performance(
             *tabular(r"@{}p{.5\columnwidth}lr@{}", ["Métrica", "Objetivo", "Resultado"], rows),
             r"\par\smallskip",
             r"\parbox{\columnwidth}{\footnotesize Latencias como media / p95 / máximo. "
-            + notes
+            + mark(notes, flags[0])
             + "}",
         ]
     return table("tab:performance", "Latencia y recuperación", body)
@@ -242,12 +272,14 @@ def yes_no(value: bool) -> str:
     return "Sí" if value else "No"
 
 
-def alerts(manifest: dict) -> str:
+def alerts(manifest: dict, bulb: dict | None = None) -> str:
+    """Simulator episodes (by design) plus the bulb episodes, pending without `bulb`."""
     m = manifest.get("metrics") or {}
     totals = m.get("confusion_matrix", {})
     episodes = m.get("episode_results") or []
     alerted = {"TP", "FP"}
     bounds = m.get("latency_bounds_s", {})
+    simulated = provisional([manifest])
     outcome = manifest.get("additional_cases", {}).get("e2-server-down", {})
     if outcome.get("passed"):
         server = (
@@ -271,43 +303,43 @@ def alerts(manifest: dict) -> str:
         )
         if "nominal_bulb_on_W" in config:
             caption += (
-                f". Foco encendido simulado a {number(config['nominal_bulb_on_W'], r'\watt')}"
+                ". En los episodios del simulador el foco encendido consume "
+                f"{number(config['nominal_bulb_on_W'], r'\watt')}"
             )
+
+    def counts(found: list[dict], kind: str) -> list[str]:
+        hits = [e["classification"] in alerted for e in found if e["kind"] == kind]
+        return [number(sum(hits)), number(len(hits) - sum(hits))]
+
+    rows = (
+        [
+            [label, *counts(episodes, kind)]
+            for label, kind in (
+                ("Exceso sostenido", "sustained"),
+                (r"Pico breve ($<T_c$)", "surge"),
+                ("Bajo el umbral", "below"),
+            )
+        ]
+        if episodes
+        else [
+            ["Exceso sostenido", number(totals.get("TP")), number(totals.get("FN"))],
+            ["Sin exceso sostenido", number(totals.get("FP")), number(totals.get("TN"))],
+        ]
+    )
+    bulb_episodes = ((bulb or {}).get("metrics") or {}).get("episode_results") or []
+    pending = [rf"\prov{{{DASH}}}"] * 2  # bulb episodes not yet run
+    for label, kind in (
+        (r"Foco encendido \SI{60}{\second}", "bulb_on"),
+        (r"Foco apagado \SI{60}{\second}", "bulb_off"),
+    ):
+        rows.append([label, *(counts(bulb_episodes, kind) if bulb else pending)])
+    local = (bulb.get("metrics") or {}) if bulb else m
+    local_marked = provisional([bulb]) if bulb else simulated
     return table(
         "tab:alerts",
         caption,
         [
-            *tabular(
-                "@{}lrr@{}",
-                ["Episodio", "Con alerta", "Sin alerta"],
-                [
-                    [
-                        label,
-                        number(
-                            sum(
-                                e["kind"] == kind and e["classification"] in alerted
-                                for e in episodes
-                            )
-                        ),
-                        number(
-                            sum(
-                                e["kind"] == kind and e["classification"] not in alerted
-                                for e in episodes
-                            )
-                        ),
-                    ]
-                    for label, kind in (
-                        ("Exceso sostenido", "sustained"),
-                        (r"Pico breve ($<T_c$)", "surge"),
-                        ("Bajo el umbral", "below"),
-                    )
-                ]
-                if episodes
-                else [
-                    ["Exceso sostenido", number(totals.get("TP")), number(totals.get("FN"))],
-                    ["Sin exceso sostenido", number(totals.get("FP")), number(totals.get("TN"))],
-                ],
-            ),
+            *tabular("@{}lrr@{}", ["Episodio", "Con alerta", "Sin alerta"], rows),
             r"\par\smallskip",
             *tabular(
                 "@{}lrrrr@{}",
@@ -318,16 +350,19 @@ def alerts(manifest: dict) -> str:
                         (r"$\le$" + number(bounds[key], r"\second"))
                         if key in bounds
                         else number(None),
-                        *(seconds(m.get(series, {}).get(stat)) for stat in ("mean", "p95", "max")),
+                        *(
+                            mark(seconds(source.get(series, {}).get(stat)), marked)
+                            for stat in ("mean", "p95", "max")
+                        ),
                     ]
-                    for label, key, series in (
-                        ("Local", "local", "local_warning_s"),
-                        ("Remota", "remote", "remote_alert_s"),
+                    for label, key, series, source, marked in (
+                        ("Local", "local", "local_warning_s", local, local_marked),
+                        ("Remota", "remote", "remote_alert_s", m, False),
                     )
                 ],
             ),
             r"\par\smallskip",
-            server,
+            mark(server, simulated),
         ],
     )
 
@@ -412,6 +447,7 @@ def patterns(manifest: dict) -> str:
             r"\par\smallskip",
             f"Se exigió una cobertura mínima de {minimum} para seleccionar la hora.",
         ],
+        SYNTHETIC,
     )
 
 
@@ -449,7 +485,7 @@ def figure(manifest: dict) -> str:
             r"};",
             r"\end{axis}",
             r"\end{tikzpicture}",
-            rf"\caption{{Perfil horario de potencia activa en Lima ({SIMULATED}).}}",
+            rf"\caption{{Perfil horario de potencia activa en Lima ({SYNTHETIC}).}}",
             r"\label{fig:patterns}",
             r"\end{figure}",
             "",
@@ -466,11 +502,16 @@ def generate(manifests: Path, article: Path, command: str) -> None:
             raise ValueError(f"no manifests matching {pattern} in {manifests}")
         return paths
 
-    e3 = found(r"sim-e3-\d{8}-run\d+\.json")
-    e4 = found(r"sim-e4-\d{8}-run\d+\.json")
-    e3_wifi = found(r"sim-e3-netem-\d{8}-run\d+\.json", required=False)
-    e4_wifi = found(r"sim-e4-netem-\d{8}-run\d+\.json", required=False)
-    reboot = found(r"sim-e4-reboot-\d{8}\.json", required=False)
+    def bench_first(pattern: str, *, required: bool = True) -> list[Path]:
+        """Bench runs replace the simulator runs of the same experiment as a whole."""
+        return found(pattern, required=False) or found("sim-" + pattern, required=required)
+
+    e3 = bench_first(r"e3-\d{8}-run\d+\.json")
+    e4 = bench_first(r"e4-\d{8}-run\d+\.json")
+    e3_wifi = bench_first(r"e3-netem-\d{8}-run\d+\.json", required=False)
+    e4_wifi = bench_first(r"e4-netem-\d{8}-run\d+\.json", required=False)
+    reboot = bench_first(r"e4-reboot-\d{8}\.json", required=False)
+    bulb_runs = found(r"e2-bulb-\d{8}\.json", required=False)
     algorithm_runs = found(r"sim-alg-\d{8}\.json", required=False)
     bulb = found(r"sim-e2-bulbcfg-\d{8}\.json", required=False)
     e2 = (bulb or found(r"sim-e2-\d{8}\.json"))[-1]
@@ -489,7 +530,10 @@ def generate(manifests: Path, article: Path, command: str) -> None:
                 load(reboot[-1], "E4") if reboot else None,
             ),
         ),
-        "tables/tab-alerts.tex": ([e2], alerts(load(e2, "E2"))),
+        "tables/tab-alerts.tex": (
+            [e2, *bulb_runs[-1:]],
+            alerts(load(e2, "E2"), load(bulb_runs[-1], "E2") if bulb_runs else None),
+        ),
         "tables/tab-patterns.tex": ([e5], patterns(pattern_run)),
         "figures/fig07-patterns.tex": ([e5], figure(pattern_run)),
     }

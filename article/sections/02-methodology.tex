@@ -170,8 +170,8 @@ ID & Carga o maniobra & Métrica y criterio \\
 \midrule
 E1 & Foco halógeno de \SI{12}{V} y \SI{20}{W}, encendido y apagado; $n\geq3$ ejecuciones & $V$ en \SIrange{10}{16}{V}; $P>0$ y $|d_{P,r}|\leq\SI{20}{\percent}$; apagado, $I$ en el límite de ruido (SC-001, plausibilidad) \\
 E2 & 60 episodios del simulador y 10 con el foco; umbral de \SI{15}{W} & Exactitud de alertas; aviso local $\leq\SI{2}{s}$ y remoto $\leq\SI{10}{s}$ (SC-004) \\
-E3 & \SI{1}{h} con el foco encendido y red sana; 3 ejecuciones & $\geq\SI{95}{\percent}$ de $L_k\leq\SI{10}{s}$; $D=0$ (SC-002) \\
-E4 & Puerto MQTT bloqueado \SI{10}{min}; 3 ejecuciones y 1 con reinicio & $R\geq\SI{99}{\percent}$ en $\leq\SI{5}{min}$, en orden (SC-003) \\
+E3 & \SI{1}{h} con el foco encendido, red sana y degradada; 3 ejecuciones de cada una & $\geq\SI{95}{\percent}$ de $L_k\leq\SI{10}{s}$; $D=0$ (SC-002) \\
+E4 & Puerto MQTT bloqueado \SI{10}{min}, red sana y degradada; 3 ejecuciones de cada una y 1 con reinicio & $R\geq\SI{99}{\percent}$ en $\leq\SI{5}{min}$, en orden (SC-003) \\
 E5 & Conjunto de siete días generado por el simulador & Hallar $h^{*}$ en $<\SI{2}{min}$ (SC-005) \\
 \bottomrule
 \end{tabular}
@@ -180,6 +180,7 @@ E5 & Conjunto de siete días generado por el simulador & Hallar $h^{*}$ en $<\SI
 E1 empieza con un piloto de tres ejecuciones, en días distintos, y el tamaño final es el menor $n\leq10$ con $n\geq(t_{0{,}975,\,n-1}\,s/e)^{2}$, donde $s$ es la desviación de $d_{P,r}$ y $e=5$ puntos porcentuales.
 En E2 la unidad es el episodio: el simulador reproduce 20 episodios sostenidos, 20 picos breves (más cortos que $T_c$) y 20 bajo el umbral, y con el foco se aplican 5 episodios encendido y 5 apagado de \SI{60}{s}; cada episodio se clasifica una sola vez como VP, FN, FP o VN según haya o no activación.
 En E3 una sonda consulta cada \SI{1}{s} los datos del panel, con relojes sincronizados por NTP.
+E3 y E4 se repiten con una red degradada: un enrutador intermedio aplica con \texttt{tc netem} un retardo de \SI{20}{ms}, una fluctuación normal de \SI{10}{ms} y una pérdida de paquetes del \SI{1}{\percent}.
 En E4 un \textit{script} bloquea el puerto 8883 y registra los instantes de corte y restitución; los registros retenidos se identifican por su secuencia, y en la ejecución con reinicio se espera un hueco marcado, no una recuperación.
 E5 evalúa la facilidad de hallar la hora pico, no el hardware, por lo que sus datos simulados no se presentan como operación del prototipo.
 Se informan la incertidumbre tipo~A entre ejecuciones y la tipo~B de los coeficientes nominales según la GUM; sin referencia el sesgo no se acota.
