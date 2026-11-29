@@ -35,14 +35,15 @@ from __future__ import annotations
 import json
 import os
 import secrets
-import statistics
 import subprocess
 import time
+from collections import Counter, defaultdict
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
 from tests import stack
+from tests.simulation_evidence import latency_stats, simulation_seed, write_evidence
 
 from energy_ingestion.cli.simulate import SimulatedNode
 
@@ -201,7 +202,7 @@ def publish_realtime(node: SimulatedNode, duration: timedelta) -> list[dict[str,
     return sent
 
 
-def local_latencies(node: SimulatedNode) -> list[float]:
+def local_warnings(node: SimulatedNode) -> list[tuple[datetime, float]]:
     """Confirmation instant to local warning on, per firing, in simulated node time."""
     out = []
     confirm = timedelta(milliseconds=node.confirm_ms)
@@ -214,9 +215,19 @@ def local_latencies(node: SimulatedNode) -> list[float]:
         if state == "F" and previous == "P" and pending_since is not None:
             confirmed_at = pending_since + confirm
             assert warn, "warning off in firing"
-            out.append((at - confirmed_at).total_seconds() + UI_REFRESH_S)
+            out.append((at, (at - confirmed_at).total_seconds() + UI_REFRESH_S))
         previous = state
     return out
+
+
+def local_latencies(node: SimulatedNode) -> list[float]:
+    return [delay for _, delay in local_warnings(node)]
+
+
+def episode_index(node: SimulatedNode, timestamp: float) -> int:
+    """An event at a block's end belongs to the episode containing that block."""
+    elapsed = timestamp - node.start.timestamp()
+    return node.episode(int(elapsed) - 1)[0]
 
 
 def episodes_of(node: SimulatedNode, events: list[dict[str, Any]]) -> dict[str, str]:
@@ -230,16 +241,18 @@ def episodes_of(node: SimulatedNode, events: list[dict[str, Any]]) -> dict[str, 
     return kinds
 
 
-def new_node(start: datetime) -> SimulatedNode:
+def new_node(start: datetime, case: str = "e2") -> SimulatedNode:
+    bulb_config = os.environ.get("SIMULATION_E2_PROFILE") == "bulb"
     return SimulatedNode(
         "alerts",
         start,
         NODE,
         CIRCUIT,
-        LIMIT_W,
-        secrets.randbits(32),
-        confirm_ms=CONFIRM_MS,
-        clear_ms=CLEAR_MS,
+        15.0 if bulb_config else LIMIT_W,
+        simulation_seed(case),
+        confirm_ms=10_000 if bulb_config else CONFIRM_MS,
+        clear_ms=5_000 if bulb_config else CLEAR_MS,
+        alert_on_power_w=20.4 if bulb_config else None,
     )
 
 
@@ -293,25 +306,62 @@ def test_us3_alert_acceptance() -> None:
         first_hook.setdefault(h["key"], h)
 
     remote_s = []
+    alerts_by_episode: dict[int, list[dict]] = defaultdict(list)
     for a in threshold_alerts:
         ev = by_event.get(a["event_id"])
         hook = first_hook.get(a["alert_id"])
+        timestamp = datetime.fromisoformat(ev["observed_at"]).timestamp() if ev else a["opened_at"]
+        index = (
+            episode_index(node, timestamp)
+            if ev
+            else int((timestamp - start.timestamp()) // node.episode_s)
+        )
+        remote_delay = None
         if ev is not None and hook is not None:
-            observed = datetime.fromisoformat(ev["observed_at"]).timestamp()
-            remote_s.append(hook["received_at"] - observed)
-    local_s = local_latencies(node)
+            remote_delay = hook["received_at"] - timestamp
+            remote_s.append(remote_delay)
+        alerts_by_episode[index].append({"alert_id": a["alert_id"], "remote_alert_s": remote_delay})
+    local_by_episode: dict[int, list[float]] = defaultdict(list)
+    local_s = []
+    for at, delay in local_warnings(node):
+        local_by_episode[episode_index(node, at.timestamp())].append(delay)
+        local_s.append(delay)
     alerted_kinds = [entered_kind.get(a["event_id"], "unknown") for a in threshold_alerts]
 
+    classifications = {
+        (True, True): "TP",
+        (True, False): "FN",
+        (False, True): "FP",
+        (False, False): "TN",
+    }
+    episodes = []
+    for index in range(EPISODES):
+        offset = index * node.episode_s
+        _, kind, _ = node.episode(offset)
+        alerts = alerts_by_episode.pop(index, [])
+        classification = classifications[kind == "sustained", bool(alerts)]
+        episodes.append(
+            {
+                "episode": index + 1,
+                "kind": kind,
+                "start_utc": (start + timedelta(seconds=offset)).isoformat(),
+                "classification": classification,
+                "local_warning_s": local_by_episode[index],
+                "remote_alerts": alerts,
+            }
+        )
+    matrix = Counter(row["classification"] for row in episodes)
     summary = {
         "run_id": run_id,
+        "seed": node.seed,
         "simulated": True,
         "validation": "not_validated",
         "config": {
             "config_version": version,
-            "limit_W": LIMIT_W,
+            "limit_W": node.limit_w,
             "clear_below_W": node.clear_below_w,
-            "confirm_ms": CONFIRM_MS,
-            "clear_ms": CLEAR_MS,
+            "confirm_ms": node.confirm_ms,
+            "clear_ms": node.clear_ms,
         },
         "episodes": {
             "total": EPISODES,
@@ -319,6 +369,10 @@ def test_us3_alert_acceptance() -> None:
             "surge": episode_count(1),
             "below": episode_count(2),
         },
+        "episode_results": episodes,
+        "classification_basis": "sustained excess expected; any server threshold alert observed",
+        "confusion_matrix": {key: matrix[key] for key in ("TP", "FN", "FP", "TN")},
+        "unassigned_remote_alerts": dict(alerts_by_episode),
         "events_sent": {
             k: sum(e["event_type"] == k for e in events) for k in entered_types(events)
         },
@@ -329,18 +383,25 @@ def test_us3_alert_acceptance() -> None:
         "webhook_deliveries": len(first_hook),
         "local_warning_s": {
             "basis": "simulated node timing (confirming block + 0.5 s display refresh)",
-            "max": round(max(local_s), 3) if local_s else None,
-            "count": len(local_s),
+            **latency_stats(local_s),
         },
         "remote_alert_s": {
             "basis": "node event time to fake webhook receipt",
-            "p50": round(statistics.median(remote_s), 3) if remote_s else None,
-            "max": round(max(remote_s), 3) if remote_s else None,
-            "count": len(remote_s),
+            **latency_stats(remote_s),
         },
+        "latency_bounds_s": {"local": LOCAL_BOUND_S, "remote": REMOTE_BOUND_S},
     }
-    EVIDENCE.mkdir(parents=True, exist_ok=True)
-    (EVIDENCE / f"{run_id}.json").write_text(json.dumps(summary, indent=2) + "\n")
+    if node.alert_on_power_w is not None:
+        summary["config"].update(
+            nominal_bulb_on_W=node.alert_on_power_w,
+            nominal_below_W=node.limit_w * 0.9,
+            nominal_baseline_W=node.limit_w * 0.6,
+            episode_duration_s=node.episode_s,
+            sustained_above_s=(node.confirm_ms + 999) // 1000 + 2,
+            brief_surge_above_s=max(1, (node.confirm_ms + 999) // 1000 - 1),
+            relative_window_power_noise_stddev=0.005,
+        )
+    write_evidence(EVIDENCE, "e2", run_id, summary)
     print(json.dumps(summary, indent=2))
 
     assert len(threshold_alerts) == expected, summary
@@ -365,36 +426,53 @@ def test_us3_local_warning_with_ingestion_stopped() -> None:
     """Scenario 3: the node warns locally with the server down; the alert follows later."""
     stack.require_stack()
     start = datetime.now(UTC).replace(microsecond=0) + timedelta(seconds=2)
-    node = new_node(start)
+    node = new_node(start, "server_down")
     ensure_node_and_config(node)
+    run_id = f"us3-server-down-{start:%Y%m%dT%H%M%SZ}-{secrets.token_hex(2)}"
+    summary: dict[str, Any] = {"seed": node.seed, "passed": False}
     docker("stop", stack.INGESTION)
     try:
-        # A sustained episode, then a surge, so the clear falls inside a full window.
-        events = publish_realtime(node, timedelta(seconds=2 * node.episode_s))
-        assert any(warn for _, state, warn in node.local_log if state == "F")
-        assert max(local_latencies(node)) <= LOCAL_BOUND_S
+        summary["cut_utc"] = datetime.now(UTC).isoformat()
+        try:
+            # A sustained episode, then a surge, so the clear falls inside a full window.
+            events = publish_realtime(node, timedelta(seconds=2 * node.episode_s))
+            summary["warning_fired_offline"] = any(
+                warn for _, state, warn in node.local_log if state == "F"
+            )
+            summary["local_warning_s"] = latency_stats(local_latencies(node))
+            assert summary["warning_fired_offline"]
+            assert max(local_latencies(node)) <= LOCAL_BOUND_S
+        finally:
+            docker("start", stack.INGESTION)
+            summary["restore_utc"] = datetime.now(UTC).isoformat()
+        entered = [e for e in events if e["event_type"] == "threshold_entered"]
+        assert len(entered) == 1
+        assert stack.wait_until(lambda: stack.health(stack.INGESTION) == "healthy", timeout_s=120)
+        opened = stack.wait_until(
+            lambda: [
+                a
+                for a in alerts_since(start - timedelta(seconds=1))
+                if a["event_id"] == entered[0]["event_id"]
+            ],
+            timeout_s=60,
+        )
+        summary["alert_status_after_restore"] = opened[0]["status"] if opened else None
+        if opened:
+            summary["alert_opened_utc"] = datetime.fromtimestamp(
+                opened[0]["opened_at"], UTC
+            ).isoformat()
+        assert opened, "the broker should have kept the event for the ingestion session"
+        assert opened[0]["status"] == "resolved"  # the clear event was kept too
+        summary["passed"] = True
     finally:
-        docker("start", stack.INGESTION)
-    entered = [e for e in events if e["event_type"] == "threshold_entered"]
-    assert len(entered) == 1
-    assert stack.wait_until(lambda: stack.health(stack.INGESTION) == "healthy", timeout_s=120)
-    opened = stack.wait_until(
-        lambda: [
-            a
-            for a in alerts_since(start - timedelta(seconds=1))
-            if a["event_id"] == entered[0]["event_id"]
-        ],
-        timeout_s=60,
-    )
-    assert opened, "the broker should have kept the event for the ingestion session"
-    assert opened[0]["status"] == "resolved"  # the clear event was kept too
+        write_evidence(EVIDENCE, "e2-server-down", run_id, summary)
 
 
 def test_us3_ntfy_format_end_to_end() -> None:
     """T109: one sustained episode through the real alert path to a fake ntfy server."""
     stack.require_stack()
     start = datetime.now(UTC).replace(microsecond=0) + timedelta(seconds=5)
-    node = new_node(start)
+    node = new_node(start, "ntfy")
     ensure_node_and_config(node)
     duration = timedelta(seconds=node.episode_s)  # episode 0 is sustained
     life = duration.total_seconds() + 60
@@ -424,4 +502,9 @@ def test_us3_ntfy_format_end_to_end() -> None:
     assert lines[-1] == f"ID: {alert['alert_id']}"
     (entered,) = [e for e in events if e["event_id"] == alert["event_id"]]
     observed = datetime.fromisoformat(entered["observed_at"]).timestamp()
-    assert hook["received_at"] - observed <= REMOTE_BOUND_S
+    delay = hook["received_at"] - observed
+    assert delay <= REMOTE_BOUND_S
+    run_id = f"us3-ntfy-{start:%Y%m%dT%H%M%SZ}-{secrets.token_hex(2)}"
+    write_evidence(
+        EVIDENCE, "e2-ntfy", run_id, {"seed": node.seed, "remote_alert_s": delay, "passed": True}
+    )

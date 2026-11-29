@@ -1,0 +1,109 @@
+{
+  "experiment": "E4",
+  "run": 3,
+  "command": "make test-recovery OUTAGE=10m",
+  "command_environment": {
+    "SIMULATION_SEED_E4": "147915237",
+    "SIMULATION_EVIDENCE_DIR": "experiments/data/sim-e4-20261129-run3"
+  },
+  "seed": 147915237,
+  "simulated": true,
+  "validation": "not_validated",
+  "utc_interval": {
+    "start_inclusive": "2026-11-29T05:29:16.181733+00:00",
+    "stop_exclusive": "2026-11-29T05:41:57.727606+00:00"
+  },
+  "code_commit": "250de8a3f72196f5edffaa5c89c274161090da5d",
+  "git_dirty": true,
+  "environment": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.14.8",
+    "uv": "uv 0.13.10 (Homebrew 2026-11-24 aarch64-apple-darwin)",
+    "docker_server": "29.5.2",
+    "docker_compose": "5.8.1",
+    "services_ingestion_uv_lock": {
+      "path": "services/ingestion/uv.lock",
+      "sha256": "c3da750a6503e9a449162b1b1ed957bd1cf43814d1386a9f12dcb1b4a81e3220"
+    },
+    "stack_images": [
+      "b28bae15e219c998fb0e0424ed724930cc61b1f61fb404d47c862f9a23f9e572",
+      "75d6662dee52c947dc9dd9c29f1d8d7ffef78ddaf38001caa09755681e8bbc98",
+      "4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b",
+      "a574538204a56cfd0ea79a4f1df896dbad172a6c5d14dcc9feb739476b1cf9de",
+      "6682b6e798b7a5ca8688af3bba576f136f21d022a0796c59a723fc98879f14fd"
+    ]
+  },
+  "passed": true,
+  "exit_code": 0,
+  "files": [
+    {
+      "path": "Makefile",
+      "sha256": "724043c5e82171ec8e62c25bfc36049525be6d58fed9c355ffafa72f0ce74efb"
+    },
+    {
+      "path": "tests/stack.py",
+      "sha256": "068470225a77f08f955d95378165b1c27cd7a9693ed3f8b2974de68dcaadeb59"
+    },
+    {
+      "path": "tests/simulation_evidence.py",
+      "sha256": "fd53682369b02143c7ea49a61dd80a66fe7f523dee6de3268d30d80bf15fe5fe"
+    },
+    {
+      "path": "experiments/evaluation/run_simulated.py",
+      "sha256": "0ccef7b5a1da37348f309e214653d2fb09d705e62381554eed7327641cfcb95d"
+    },
+    {
+      "path": "experiments/evaluation/provenance.py",
+      "sha256": "14d02ff4e7b166b7092bff98a17143ecd7d9f8b279cad524f73315fedf930c8a"
+    },
+    {
+      "path": "services/ingestion/src/energy_ingestion/cli/simulate.py",
+      "sha256": "c3fb51275751829403af0b5981327e6730134871fbb43e5d07a72bdbb44c5e24"
+    },
+    {
+      "path": "scripts/dev-certs.sh",
+      "sha256": "d07417b73d22a5b8693cb0223f4171038351ea001621b95ecbe2011c93d6d4ec"
+    },
+    {
+      "path": "config/e2e/calibration-sim-e2e.yaml",
+      "sha256": "51d9d55749be6b3baeddf1a9007055ada43bd300a680b542826d5f813e616197"
+    },
+    {
+      "path": "tests/recovery/test_outage.py",
+      "sha256": "1a60939ccfa299f9f0ef4e8beb1de34820d538a326dd70e00c1297cc0342956a"
+    },
+    {
+      "path": "experiments/data/sim-e4-20261129-run3/e4.json",
+      "sha256": "939680876f0b658cdfcca69c7d5e837fc613c32bd5f095aad79f40c784054673"
+    },
+    {
+      "path": "experiments/data/sim-e4-20261129-run3/pytest.log",
+      "sha256": "70d7e2f044f46f9e2536f688fa6ba7f04afb2630952b2fd1eb6daafaeb6314f9"
+    }
+  ],
+  "metrics": {
+    "run_id": "outage-20261129T052916Z-d22e",
+    "seed": 147915237,
+    "boot_id": "f2d8eee1-8405-4f92-82d7-16d4a38a3d25",
+    "outage_s": 600,
+    "outage_started": "2026-11-29T05:30:17.103034+00:00",
+    "outage_restored": "2026-11-29T05:40:17.158022+00:00",
+    "windows_generated_during_outage": 120,
+    "windows_queued_at_restore": 120,
+    "windows_delivered_after_restore": 120,
+    "duplicates_rejected_from_storage": 0,
+    "outage_windows_lost": 0,
+    "restore_to_queue_drained_s": 0.7395918330003042,
+    "retained_during_outage": 120,
+    "stored_within_5_min_share": 1.0,
+    "all_retained_acked_after_s": 0.739591666002525,
+    "drain_rate_records_per_s": 162.25169308437057,
+    "stored_windows_total": 144,
+    "duplicates_stored": 0,
+    "rejected": 0,
+    "dropped_by_queue": 0,
+    "recovery_limit_s": 300,
+    "note": "simulated node; values are not validated"
+  },
+  "additional_cases": {}
+}

@@ -1,6 +1,7 @@
 // T035: RMS, active power as mean(v*i) with phase correction, energy, and polarity,
 // against the independent reference values (tests/fixtures/waveforms/expected.csv).
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "acquisition.h"
@@ -168,6 +169,26 @@ static void test_energy_uses_monotonic_dt_only(void) {
     TEST_ASSERT_DOUBLE_WITHIN(1e-12, 20.0 * 5.0 / 3600.0, en.total_wh);
 }
 
+static void export_fixtures(void) {
+    static const char *const names[] = {"sine_inphase", "lag60",      "dc_offset",
+                                        "clipping",     "no_current", "sample_gap"};
+    FILE *out = fopen(getenv("FIRMWARE_FIXTURE_OUTPUT"), "wx");
+    TEST_ASSERT_NOT_NULL(out);
+    fputs("fixture,flags,v_rms_v,i_rms_a,active_power_w,energy_wh\n", out);
+    for (size_t n = 0; n < sizeof names / sizeof names[0]; n++) {
+        const metering_block_result_t r = run(names[n], &cal);
+        energy_counter_t en = {0};
+        if (r.power_valid && !r.adc_clipped) {
+            energy_add(&en, r.active_power_w, 1000000);
+        }
+        fprintf(out, "%s,%s%s%s,%.17g,%.17g,%.17g,%.17g\n", names[n],
+                r.adc_clipped ? "adc_clipped" : "", r.adc_clipped && r.sample_gap ? "|" : "",
+                r.sample_gap ? "sample_gap" : "", r.v_rms_v, r.i_rms_a, r.active_power_w,
+                en.total_wh);
+    }
+    TEST_ASSERT_EQUAL_INT(0, fclose(out));
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_sine_inphase);
@@ -181,5 +202,8 @@ int main(void) {
     RUN_TEST(test_summary_of_five_blocks);
     RUN_TEST(test_short_summary_is_a_gap);
     RUN_TEST(test_energy_uses_monotonic_dt_only);
+    if (getenv("FIRMWARE_FIXTURE_OUTPUT") != NULL) {
+        RUN_TEST(export_fixtures);
+    }
     return UNITY_END();
 }

@@ -1,0 +1,107 @@
+{
+  "experiment": "E5",
+  "command": "uv run --project services/ingestion python -m experiments.evaluation.patterns --dataset-publication experiments/manifests/sim-e5-dataset-20261129T054157980190Z.json",
+  "seed": 740251,
+  "node_id": "sim-history",
+  "validation": "not_validated",
+  "simulated": true,
+  "passed": true,
+  "utc_interval": {
+    "start_inclusive": "2026-11-29T05:49:23.136845+00:00",
+    "stop_exclusive": "2026-11-29T05:49:26.363950+00:00"
+  },
+  "dataset_utc_interval": {
+    "start_inclusive": "2026-11-16T05:00:00Z",
+    "stop_exclusive": "2026-11-23T05:00:00Z"
+  },
+  "dataset_republished": true,
+  "timezone": "America/Lima",
+  "query": "from(bucket: \"energy_raw\")\n    |> range(start: 2026-11-16T05:00:00Z, stop: 2026-11-23T05:00:01Z)\n    |> filter(fn: (r) => r._measurement == \"electrical_measurement\" and r.node_id == \"sim-history\")\n    |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n    |> group()\n    |> sort(columns: [\"_time\", \"boot_id\", \"sequence\"])\n",
+  "window_seconds": 5,
+  "expected_windows": 120960,
+  "rules": {
+    "mean_power": "Duration-weighted valid active power by Lima hour of day.",
+    "energy": "Sum nonnegative differences between valid readings of the same counter ID.",
+    "attribution": "Attribute a difference to the hour containing the ending window.",
+    "coverage": "Valid stored window seconds divided by scheduled seconds in the hour.",
+    "busiest_hour": "Highest eligible individual hour by energy; earliest hour wins a tie.",
+    "invalid_share": "Invalid stored windows divided by all stored windows."
+  },
+  "metrics": {
+    "daily_energy_Wh": {
+      "2026-11-16": 103.1791,
+      "2026-11-17": 106.5711,
+      "2026-11-18": 109.9687,
+      "2026-11-19": 118.5952,
+      "2026-11-20": 123.4693,
+      "2026-11-21": 128.5405,
+      "2026-11-22": 82.8713
+    },
+    "weekly_energy_Wh": 773.1952,
+    "busiest_hour": {
+      "start_lima": "2026-11-19T18:00:00-05:00",
+      "start_utc": "2026-11-19T23:00:00+00:00",
+      "energy_Wh": 23.8622,
+      "coverage_share": 0.9944444444444445
+    },
+    "minimum_busiest_hour_coverage_share": 0.95,
+    "eligible_hours": 168,
+    "stored_windows": 120960,
+    "quality_counts": {
+      "valid": 120355,
+      "invalid": 605
+    },
+    "invalid_window_share": 0.005001653439153439
+  },
+  "code_commit": "250de8a3f72196f5edffaa5c89c274161090da5d",
+  "git_dirty": true,
+  "environment": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.14.8",
+    "uv": "uv 0.13.10 (Homebrew 2026-11-24 aarch64-apple-darwin)",
+    "docker_server": "29.5.2",
+    "docker_compose": "5.8.1",
+    "services_ingestion_uv_lock": {
+      "path": "services/ingestion/uv.lock",
+      "sha256": "c3da750a6503e9a449162b1b1ed957bd1cf43814d1386a9f12dcb1b4a81e3220"
+    },
+    "stack_images": [
+      "bb203ecd5f28f8ed2e717daf8eadeb5dbf8ec897609d792f5b6d7de6e66da167",
+      "b28bae15e219c998fb0e0424ed724930cc61b1f61fb404d47c862f9a23f9e572",
+      "6682b6e798b7a5ca8688af3bba576f136f21d022a0796c59a723fc98879f14fd",
+      "75d6662dee52c947dc9dd9c29f1d8d7ffef78ddaf38001caa09755681e8bbc98",
+      "4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b"
+    ]
+  },
+  "hourly_profile_csv": "hour_lima,mean_power_W,valid_seconds,coverage_share\n0,0.0,25075,0.9950396825396826\n1,0.0,25075,0.9950396825396826\n2,0.0,25075,0.9950396825396826\n3,0.0,25070,0.9948412698412699\n4,0.0,25075,0.9950396825396826\n5,0.0,25075,0.9950396825396826\n6,2.667924626121635,25075,0.9950396825396826\n7,13.846059421734795,25075,0.9950396825396826\n8,4.857560430793778,25070,0.9948412698412699\n9,5.827789431704885,25075,0.9950396825396826\n10,1.2122991026919243,25075,0.9950396825396826\n11,0.0,25075,0.9950396825396826\n12,0.0,25075,0.9950396825396826\n13,0.0,25070,0.9948412698412699\n14,0.0,25075,0.9950396825396826\n15,0.0,25075,0.9950396825396826\n16,2.1837633100697906,25075,0.9950396825396826\n17,13.847160917248255,25075,0.9950396825396826\n18,20.912673913043477,25070,0.9948412698412699\n19,20.401209770687935,25075,0.9950396825396826\n20,16.75442293120638,25075,0.9950396825396826\n21,7.045183250249252,25075,0.9950396825396826\n22,1.4561868394815554,25075,0.9950396825396826\n23,0.0,25070,0.9948412698412699\n",
+  "files": [
+    {
+      "path": "experiments/manifests/seven-day.json",
+      "sha256": "bed8f4e2b969877b9d9e2ed1394b3c8f1894def8d3cab6325c7988a48354e29e"
+    },
+    {
+      "path": "experiments/evaluation/patterns.py",
+      "sha256": "3a96c34cf96daef6d585a31ae69cdd197ec380a0c7ece9a6426ac54982a1a574"
+    },
+    {
+      "path": "experiments/evaluation/provenance.py",
+      "sha256": "14d02ff4e7b166b7092bff98a17143ecd7d9f8b279cad524f73315fedf930c8a"
+    },
+    {
+      "path": "experiments/export/export_daily.py",
+      "sha256": "d43b5541de976a3d94a62d3b227c8de248cd8a890c9e18c6cf7f376a75b3c318"
+    },
+    {
+      "path": "experiments/data/e5/raw-20261129T054923136845Z.csv.gz",
+      "sha256": "1cf833ce748f9cec4d1fdbda8f0b2c24b1824dd7d5c312ad6cef0e7700bab204"
+    },
+    {
+      "path": "experiments/manifests/sim-e5-dataset-20261129T054157980190Z.json",
+      "sha256": "41080469e4ee322a02ab82dc56bcce8f72cb9ffbdea302fddc852763c482f8aa"
+    },
+    {
+      "path": "experiments/data/e5/patterns.csv",
+      "sha256": "9380e6f7ab13ad63b98b1d4215f7c7ffedb9cc148a3d926e9b7c672cb046a803"
+    }
+  ]
+}

@@ -14,6 +14,9 @@ again (the server deduplicates).
   outage are stored within 5 min of reconnection, none twice, and InfluxDB
   returns them in observation order. Evidence goes to the ignored
   `experiments/data/recovery/`.
+- `test_outage_reboot` exercises an unclean restart with a blocked MQTT port
+  on the experiment router. It checks checkpoint restoration and the gap shown
+  by the provisioned dashboard query.
 - The other tests cover the listed edge cases quickly with recent timestamps:
   exact duplicates, conflicting IDs, out-of-order arrival, an ingestion restart,
   storage unavailable (InfluxDB paused), clock holdover, and a full queue.
@@ -27,11 +30,14 @@ import secrets
 import subprocess
 import time
 from collections import deque
+from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import pytest
+from experiments.evaluation.network_emulation import CLOCK_NOTE, block_mqtt_port
+from experiments.evaluation.provenance import file_record
 from tests import stack
+from tests.simulation_evidence import simulation_seed, write_evidence
 
 from energy_ingestion.cli.simulate import SimulatedNode, parse_duration
 
@@ -44,14 +50,20 @@ MAX_IN_FLIGHT = 10
 RECOVERY_LIMIT_S = 300  # SC-003: within 5 min of reconnection
 EVIDENCE = stack.REPO / "experiments" / "data" / "recovery"
 TOPIC = f"unmsm/energy/v1/nodes/{NODE}/measurements"
+STATUS_TOPIC = f"unmsm/energy/v1/nodes/{NODE}/status"
+CHECKPOINT_INTERVAL_S = 60  # firmware/components/persistence/include/checkpoint.h
 
 
 # ---- a node-like publisher -------------------------------------------------------------
 
 
 class RecoveringNode:
-    def __init__(self, scenario: str, start: datetime, total_windows: int) -> None:
-        self.sim = SimulatedNode(scenario, start, NODE, seed=secrets.randbits(32))
+    def __init__(
+        self, scenario: str, start: datetime, total_windows: int, seed: int | None = None
+    ) -> None:
+        self.sim = SimulatedNode(
+            scenario, start, NODE, seed=secrets.randbits(32) if seed is None else seed
+        )
         self.total_s = float(total_windows * WINDOW_S)
         self.next_index = 0
         self.queue: deque[tuple[str, bytes]] = deque()
@@ -113,6 +125,48 @@ class RecoveringNode:
         self.sent_at.clear()
 
 
+class RebootingNode(RecoveringNode):
+    """A normal simulated load with the firmware's successful NVS checkpoint path."""
+
+    def __init__(
+        self, start: datetime, total: int, seed: int, checkpoint: dict | None = None
+    ) -> None:
+        super().__init__("normal", start, total, seed)
+        self.resumed = checkpoint is not None
+        if checkpoint is not None:
+            self.sim.counter_id = checkpoint["counter_id"]
+            self.sim.energy_wh = checkpoint["total_Wh"]
+        self.checkpoint = self.checkpoint_state(start)
+
+    def checkpoint_state(self, at: datetime) -> dict:
+        return {
+            "utc": at.isoformat(),
+            "counter_id": self.sim.counter_id,
+            "total_Wh": self.sim.energy_wh,
+        }
+
+    def due(self) -> bool:
+        end = self.sim.start + timedelta(seconds=WINDOW_S * (self.next_index + 1))
+        return datetime.now(UTC) >= end
+
+    def produce(self) -> str:
+        doc, _ = self.sim.window(self.next_index, self.total_s)
+        doc["measurements"]["active_energy_import_total"]["value"] = round(self.sim.energy_wh, 6)
+        if self.resumed and self.next_index == 0:
+            doc["quality"].update(state="degraded", flags=["energy_continuity_uncertain"])
+        self.next_index += 1
+        elapsed = self.next_index * WINDOW_S
+        at = self.sim.start + timedelta(seconds=elapsed)
+        previous = datetime.fromisoformat(self.checkpoint["utc"])
+        if (at - previous).total_seconds() >= CHECKPOINT_INTERVAL_S:
+            self.checkpoint = self.checkpoint_state(at)
+        return self.enqueue(doc["message_id"], json.dumps(doc).encode())
+
+    def publish_status(self, link: stack.SimLink) -> None:
+        status = self.sim.status(datetime.now(UTC), pending=len(self.queue))
+        link.publish(STATUS_TOPIC, json.dumps(status).encode(), retain=True)
+
+
 # ---- stack helpers ---------------------------------------------------------------------
 
 
@@ -164,7 +218,7 @@ def test_outage_recovery() -> None:
     pre_s, post_live_s = 60, 60
     total = (pre_s + OUTAGE_S + RECOVERY_LIMIT_S) // WINDOW_S + 10
     t0 = datetime.now(UTC).replace(microsecond=0)
-    node = RecoveringNode("normal", t0, total)
+    node = RecoveringNode("normal", t0, total, seed=simulation_seed("e4"))
     run_id = f"outage-{t0:%Y%m%dT%H%M%SZ}-{secrets.token_hex(2)}"
 
     def due() -> bool:  # the next window has ended in wall time
@@ -182,20 +236,25 @@ def test_outage_recovery() -> None:
         node.drain(link, 30)
     node.lose_connection_state()
 
-    # 2. outage: the connection is closed; summaries keep being queued
-    outage_started = datetime.now(UTC)
-    until = time.monotonic() + OUTAGE_S
-    while time.monotonic() < until:
-        if due():
-            node.produce()
-        time.sleep(0.2)
+    # 2. outage: close the link, and block the routed port for the emulated run.
+    port_block: dict = {}
+    route = block_mqtt_port(port_block) if "SIMULATION_MQTT_PORT" in os.environ else nullcontext()
+    generated = set()
+    with route:
+        outage_started = datetime.now(UTC)
+        until = time.monotonic() + OUTAGE_S
+        while time.monotonic() < until:
+            if due():
+                generated.add(node.produce())
+            time.sleep(0.2)
     retained = [m for m, _ in node.queue]
-    assert node.dropped == 0, "a 10 min outage must fit in the 256-record queue"
 
     # 3. reconnect and drain while new summaries keep arriving
     with stack.sim_link(NODE) as link:
         reconnected = time.monotonic()
+        restored_at = datetime.now(UTC)
         recovered_at: float | None = None
+        queue_drained_at: float | None = None
         live_until = reconnected + RECOVERY_LIMIT_S
         while time.monotonic() < live_until:
             if due():
@@ -204,10 +263,20 @@ def test_outage_recovery() -> None:
             done = [m for m in retained if m in node.acked]
             if recovered_at is None and len(done) == len(retained):
                 recovered_at = time.monotonic()
+            if queue_drained_at is None and not node.queue:
+                queue_drained_at = time.monotonic()
             if recovered_at is not None and time.monotonic() - recovered_at > post_live_s:
                 break
             time.sleep(0.05)
         node.drain(link, 30)
+        if queue_drained_at is None and not node.queue:
+            queue_drained_at = time.monotonic()
+        with link._cv:
+            duplicates = sum(
+                count
+                for (mid, status), count in link.ack_counts.items()
+                if mid in generated and status == "duplicate"
+            )
 
     within = [
         m
@@ -220,29 +289,288 @@ def test_outage_recovery() -> None:
     stored_ids = {r["message_id"] for r in rows}
     share = len([m for m in within if m in stored_ids]) / len(retained) if retained else 0.0
     drain_s = (recovered_at - reconnected) if recovered_at else None
+    delivered = {
+        mid
+        for mid in generated & stored_ids
+        if mid in node.acked and node.acked[mid][0] in ("accepted", "duplicate")
+    }
     summary = {
         "run_id": run_id,
+        "seed": node.sim.seed,
+        "boot_id": node.boot_id,
         "outage_s": OUTAGE_S,
-        "outage_started": outage_started.isoformat(timespec="seconds"),
+        "outage_started": outage_started.isoformat(),
+        "outage_restored": restored_at.isoformat(),
+        "windows_generated_during_outage": len(generated),
+        "windows_queued_at_restore": len(generated.intersection(retained)),
+        "windows_delivered_after_restore": len(delivered),
+        "duplicates_rejected_from_storage": duplicates,
+        "outage_windows_lost": len(generated - stored_ids),
+        "restore_to_queue_drained_s": (
+            queue_drained_at - reconnected if queue_drained_at is not None else None
+        ),
         "retained_during_outage": len(retained),
-        "stored_within_5_min_share": round(share, 4),
-        "all_retained_acked_after_s": round(drain_s, 1) if drain_s is not None else None,
-        "drain_rate_records_per_s": round(len(retained) / drain_s, 2) if drain_s else None,
+        "stored_within_5_min_share": share,
+        "all_retained_acked_after_s": drain_s,
+        "drain_rate_records_per_s": len(retained) / drain_s if drain_s else None,
         "stored_windows_total": len(rows),
         "duplicates_stored": len(rows) - len(stored_ids),
         "rejected": len(node.rejected),
         "dropped_by_queue": node.dropped,
+        "recovery_limit_s": RECOVERY_LIMIT_S,
         "note": "simulated node; values are not validated",
     }
-    EVIDENCE.mkdir(parents=True, exist_ok=True)
-    Path(EVIDENCE / f"{run_id}.json").write_text(json.dumps(summary, indent=2) + "\n")
+    if port_block:
+        summary["mqtt_port_block"] = port_block
+    samples = [
+        {
+            "message_id": mid,
+            "queued_at_restore": mid in retained,
+            "stored": mid in stored_ids,
+            "ack_status": node.acked[mid][0] if mid in node.acked else None,
+            "restore_to_ack_s": node.acked[mid][1] - reconnected if mid in node.acked else None,
+        }
+        for mid in sorted(generated)
+    ]
+    write_evidence(EVIDENCE, "e4", run_id, {**summary, "samples": samples})
     print(json.dumps(summary))
 
+    assert node.dropped == 0, "a 10 min outage must fit in the 256-record queue"
     assert len(retained) >= OUTAGE_S // WINDOW_S - 1
     assert share >= 0.99, summary
     assert_chronological_once(rows)
     assert drain_s is not None, summary
     assert len(retained) / max(drain_s, 1e-3) >= 2.0, summary
+
+
+def gap_evidence(start: datetime, stop: datetime, gap_start: datetime, reboot: datetime) -> dict:
+    status = stack.flux(
+        f'from(bucket: "operations") |> range(start: {start.isoformat()}, stop: {stop.isoformat()})'
+        ' |> filter(fn: (r) => r._measurement == "node_status"'
+        f' and r.node_id == "{NODE}" and (r._field == "state" or r._field == "boot_id"))'
+        ' |> group() |> sort(columns: ["_time"])'
+    )
+    transitions: list[dict] = []
+    for row in status:
+        if row["_field"] == "state" and (
+            not transitions or transitions[-1]["state"] != row["_value"]
+        ):
+            transitions.append({"utc": row["_time"], "state": row["_value"]})
+
+    dash = stack.grafana("/api/dashboards/uid/energy-overview")["dashboard"]
+    (panel,) = [panel for panel in dash["panels"] if panel["id"] == 3]
+    (target,) = panel["targets"]
+    result = stack.grafana(
+        "/api/ds/query",
+        {
+            "from": str(int(start.timestamp() * 1000)),
+            "to": str(int(stop.timestamp() * 1000)),
+            "queries": [
+                {
+                    "refId": "A",
+                    "datasource": {"type": "influxdb", "uid": "influxdb-energy"},
+                    "maxDataPoints": 2 * (1 + int((stop - start).total_seconds() / WINDOW_S)),
+                    "query": target["query"].replace("${node}", NODE),
+                }
+            ],
+        },
+    )["results"]["A"]
+    if "error" in result:
+        raise RuntimeError(result["error"])
+    markers = set()
+    for frame in result["frames"]:
+        fields = frame["schema"]["fields"]
+        times = next(
+            c for f, c in zip(fields, frame["data"]["values"], strict=True) if f["type"] == "time"
+        )
+        for field, values in zip(fields, frame["data"]["values"], strict=True):
+            if field["type"] == "number":
+                markers.update(
+                    datetime.fromtimestamp(t / 1000, UTC).isoformat()
+                    for t, v in zip(times, values, strict=True)
+                    if (
+                        v is None
+                        and gap_start.timestamp() * 1000
+                        < t
+                        <= (reboot + timedelta(seconds=2 * WINDOW_S)).timestamp() * 1000
+                    )
+                )
+    alerts = stack.energyctl("alert", "list")
+    alerts.check_returncode()
+    alert_rows = (json.loads(line) for line in alerts.stdout.splitlines())
+    return {
+        "server_status_transitions": transitions,
+        "server_status_contains_boot_id": any(row["_field"] == "boot_id" for row in status),
+        "dashboard_panel": panel["id"],
+        "dashboard_gap_marker_utc": sorted(markers),
+        "dashboard_source": file_record(stack.REPO / "dashboards/energy-overview.json"),
+        "pipeline_health_alerts": [
+            a
+            for a in alert_rows
+            if a["node_id"] == NODE
+            and a["kind"] == "pipeline_health"
+            and start <= datetime.fromisoformat(a["opened_at"]).replace(tzinfo=UTC) <= stop
+        ],
+    }
+
+
+@pytest.mark.skipif("SIMULATION_MQTT_PORT" not in os.environ, reason="requires routed MQTT port")
+def test_outage_reboot() -> None:
+    # Leave time after the last scheduled checkpoint so the rollback is observable.
+    pre_s = CHECKPOINT_INTERVAL_S + 2 * WINDOW_S
+    total = (pre_s + OUTAGE_S + RECOVERY_LIMIT_S) // WINDOW_S + 10
+    started = datetime.now(UTC).replace(microsecond=0)
+    old = RebootingNode(started, total, simulation_seed("e4"))
+    run_id = f"outage-reboot-{started:%Y%m%dT%H%M%SZ}-{secrets.token_hex(2)}"
+    with stack.sim_link(NODE) as link:
+        old.publish_status(link)
+        until = started + timedelta(seconds=pre_s)
+        while datetime.now(UTC) < until:
+            if old.due():
+                old.produce()
+            old.pump(link)
+            time.sleep(0.05)
+        old.drain(link, 30)
+    old.lose_connection_state()
+    generated_live = old.next_index
+
+    port_block: dict = {}
+    with block_mqtt_port(port_block):
+        outage_started = datetime.now(UTC)
+        cut = time.monotonic()
+        while time.monotonic() < cut + OUTAGE_S / 2:
+            if old.due():
+                old.produce()
+            time.sleep(0.1)
+        rebooted = datetime.now(UTC)
+        discarded = {mid for mid, _ in old.queue}
+        old.queue.clear()
+        new = RebootingNode(rebooted, total, old.sim.rng.getrandbits(32), old.checkpoint)
+        restored_energy = new.checkpoint
+        while time.monotonic() < cut + OUTAGE_S:
+            if new.due():
+                new.produce()
+            time.sleep(0.1)
+        retained = {mid for mid, _ in new.queue}
+        queued_after_reboot = new.next_index
+
+    with stack.sim_link(NODE) as link:
+        restored = datetime.now(UTC)
+        restore_tick = time.monotonic()
+        new.publish_status(link)
+        while time.monotonic() < restore_tick + RECOVERY_LIMIT_S:
+            if new.due():
+                new.produce()
+            new.pump(link)
+            if time.monotonic() >= restore_tick + 60 and retained <= new.acked.keys():
+                break
+            time.sleep(0.05)
+        new.drain(link, 30)
+        with link._cv:
+            duplicate_acks = sum(
+                count for (_, status), count in link.ack_counts.items() if status == "duplicate"
+            )
+
+    before, after = stored(old.boot_id, started), stored(new.boot_id, started)
+    all_ids = [row["message_id"] for row in (*before, *after)]
+    missing = discarded - set(all_ids)
+    recovered = {
+        row["message_id"]
+        for row in after
+        if row["message_id"] in retained
+        and (ack := new.acked.get(row["message_id"])) is not None
+        and ack[0] in ("accepted", "duplicate")
+        and ack[1] - restore_tick <= RECOVERY_LIMIT_S
+    }
+    first = after[0] if after else {}
+    last_before = before[-1]["_time"] if before else started.isoformat()
+    gap_start = datetime.fromisoformat(last_before)
+    gap = {
+        "last_window_before_utc": last_before,
+        "first_window_after_utc": first.get("_time"),
+        "elapsed_between_stored_windows_s": (
+            (datetime.fromisoformat(first["_time"]) - gap_start).total_seconds() if first else None
+        ),
+        "boot_change_in_storage": bool(before and first and old.boot_id != new.boot_id),
+        "first_stored_sequence_after_reboot": int(first["sequence"]) if first else None,
+        "first_stored_quality_flags": first.get("quality_flags"),
+        "first_stored_counter_id": first.get("counter_id"),
+        "first_stored_energy_Wh": float(first["active_energy_import_total_Wh"]) if first else None,
+    }
+    try:
+        gap.update(gap_evidence(started, datetime.now(UTC), gap_start, rebooted))
+    except (
+        RuntimeError,
+        OSError,
+        KeyError,
+        ValueError,
+        StopIteration,
+        subprocess.CalledProcessError,
+    ) as exc:
+        gap["query_error"] = str(exc)
+    summary = {
+        "run_id": run_id,
+        "seed": old.sim.seed,
+        "reboot_seed": new.sim.seed,
+        "outage_s": OUTAGE_S,
+        "outage_started": outage_started.isoformat(),
+        "outage_restored": restored.isoformat(),
+        "reboot_utc": rebooted.isoformat(),
+        "planned_reboot_offset_in_outage_s": OUTAGE_S / 2,
+        "old_boot_id": old.boot_id,
+        "new_boot_id": new.boot_id,
+        "windows_generated_before_reboot": old.next_index,
+        "windows_generated_after_reboot": new.next_index,
+        "windows_generated_before_cut": generated_live,
+        "windows_generated_during_cut_before_reboot": old.next_index - generated_live,
+        "windows_generated_during_cut_after_reboot": queued_after_reboot,
+        "windows_generated_after_restore": new.next_index - queued_after_reboot,
+        "windows_erased_from_ram": len(discarded),
+        "erased_windows_missing_from_storage": len(missing),
+        "windows_recovered_after_reboot": len(recovered),
+        "post_reboot_recovered_within_5_min_share": (
+            len(recovered) / queued_after_reboot if queued_after_reboot else None
+        ),
+        "duplicates_stored": len(all_ids) - len(set(all_ids)),
+        "duplicate_acks_after_restore": duplicate_acks,
+        "energy_checkpoint": {
+            "interval_s": CHECKPOINT_INTERVAL_S,
+            "last_successful_before_reboot": old.checkpoint,
+            "at_reboot": restored_energy,
+            "uncheckpointed_total_before_reboot_Wh": old.sim.energy_wh,
+            "rollback_Wh": old.sim.energy_wh - old.checkpoint["total_Wh"],
+            "restored_counter_id": new.sim.counter_id,
+            "rule": "latest successful checkpoint, same counter ID, first summary uncertain",
+            "firmware_source": [
+                file_record(stack.REPO / path)
+                for path in (
+                    "firmware/components/persistence/checkpoint.c",
+                    "firmware/components/persistence/include/checkpoint.h",
+                    "firmware/components/telemetry/serialize.c",
+                    "firmware/main/main.c",
+                )
+            ],
+        },
+        "gap": gap,
+        "mqtt_port_block": port_block,
+        "note": f"{CLOCK_NOTE} Immediate simulated sync and successful NVS writes are assumed.",
+    }
+    write_evidence(
+        EVIDENCE,
+        "e4-reboot",
+        run_id,
+        {**summary, "samples": {"erased": sorted(discarded), "recovered": sorted(recovered)}},
+    )
+    print(json.dumps(summary))
+    assert missing, summary
+    assert missing == discarded, summary
+    assert gap["boot_change_in_storage"]
+    assert gap["first_stored_sequence_after_reboot"] == 0
+    assert gap["first_stored_counter_id"] == old.checkpoint["counter_id"]
+    assert gap["first_stored_quality_flags"] == "energy_continuity_uncertain"
+    assert summary["duplicates_stored"] == 0, summary
+    assert summary["post_reboot_recovered_within_5_min_share"] >= 0.99, summary
+    assert gap.get("dashboard_gap_marker_utc"), summary
 
 
 # ---- edge cases ------------------------------------------------------------------------

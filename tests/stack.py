@@ -20,6 +20,7 @@ import subprocess
 import threading
 import time
 from base64 import b64encode
+from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -145,6 +146,7 @@ class SimLink:
         e = env()
         self.node = node
         self.acks: dict[str, dict[str, Any]] = {}
+        self.ack_counts: Counter[tuple[str, str]] = Counter()
         self._cv = threading.Condition()
         self.client = mqtt.Client(
             callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
@@ -157,7 +159,10 @@ class SimLink:
         self.client.tls_set_context(ctx)
         self.client.on_message = self._on_ack
         self.client.connect(
-            e.get("LAN_BIND_ADDRESS", "127.0.0.1"), int(e.get("MQTT_TLS_PORT", "8883"))
+            "127.0.0.1"
+            if "SIMULATION_MQTT_PORT" in os.environ
+            else e.get("LAN_BIND_ADDRESS", "127.0.0.1"),
+            int(os.environ.get("SIMULATION_MQTT_PORT", e.get("MQTT_TLS_PORT", "8883"))),
         )
         self.client.subscribe(ACK_TOPIC.format(node=node), qos=1)
         self.client.loop_start()
@@ -167,6 +172,7 @@ class SimLink:
         with self._cv:
             self.acks.setdefault(ack["message_id"], ack)
             self.acks[ack["message_id"] + "#last"] = ack
+            self.ack_counts[ack["message_id"], ack["status"]] += 1
             self._cv.notify_all()
 
     def publish(self, topic: str, payload: bytes, retain: bool = False) -> None:

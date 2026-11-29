@@ -116,6 +116,7 @@ class SimulatedNode:
     energy_wh: float = 0.0
     sequence: int = 0
     event_sequence: int = 0
+    alert_on_power_w: float | None = None
     local: LocalThreshold = field(init=False)
     # (block end, state letter, local warning on) for every 1 s block: the simulated
     # node's own timing evidence for the local warning (T080).
@@ -162,6 +163,7 @@ class SimulatedNode:
         if self.scenario == "sustained" and 60 <= sec % 120 < 90:
             return above
         if self.scenario == "alerts":
+            above = above if self.alert_on_power_w is None else self.alert_on_power_w
             confirm_s = math.ceil(self.confirm_ms / 1000)
             _, kind, offset = self.episode(sec)
             if kind == "sustained" and offset < confirm_s + 2:

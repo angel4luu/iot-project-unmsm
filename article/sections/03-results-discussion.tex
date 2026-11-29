@@ -4,25 +4,91 @@
 \section{Resultados y discusión}
 \label{sec:results}
 
+% AD-18: the prototype was not available for the experiments. Every number below
+% comes from a simulated run manifest in experiments/manifests/ (simulated: true,
+% validation: not_validated) through `make tables`, or is quoted from one.
+% Hardware results stay as \todo{} until bench evidence exists.
+
 \subsection{Resultados de implementación}
-% Fig. 5: monitoring interface.
-\todo{Evidencias de implementación y Fig.~5.}
+\label{sec:implementation}
+La cadena de software se implementó completa: ingesta con validación de contrato, registro idempotente en SQLite, series en InfluxDB, tablero en Grafana con la etiqueta permanente ``no validado'', agregación horaria, diaria y semanal, y alertas con notificación remota.
+El firmware del nodo compila para el ESP32-S3 y su lógica de cálculo, cola, calidad y umbrales se verificó con pruebas en computador, sin placa.
+En el banco, la placa se conectó a la red Wi-Fi y el LED RGB respondió según el programa, y el firmware completo arrancó con manejo del modo degradado.
+El canal de tensión quedó cableado, con contacto intermitente de la placa en el protoboard, y el canal de corriente no entregó señal al conversor, por lo que no se obtuvo una serie de mediciones de hardware.
+Los resultados siguientes se obtuvieron con el simulador de nodo conectado al servidor real por MQTT~5 con TLS mutuo, en un único computador.
+\input{figures/fig05-dashboard}
+La Fig.~\ref{fig:dashboard} muestra el tablero durante una sesión simulada: los valores actuales solo se presentan con el nodo en línea y una ventana válida de menos de \SI{15}{s}, cada valor lleva su calidad y su revisión de calibración, y los paneles de energía indican que las mediciones no están validadas.
 
 \subsection{Verificación de plausibilidad de las mediciones}
-% Plausibility table (V, P vs. nameplate, E1, 12 V bulb) + Fig. 6 (node readings on/off). No accuracy claim.
-\todo{Tabla de plausibilidad (E1) y Fig.~6.}
+\label{sec:plausibility}
+La verificación E1 frente a la potencia de placa del foco no pudo ejecutarse, porque el canal de corriente no quedó operativo y el prototipo no estuvo disponible para los ensayos.
+\todo{Tabla de plausibilidad E1 ($V$, $\bar{P}_r$, $d_{P,r}$, repetibilidad e intervalo de confianza) y figura de lecturas con el foco encendido y apagado, cuando exista evidencia de banco.}
+\input{tables/tab-algorithm}
+Como verificación parcial del cálculo, y no de la medición, el código de cálculo del firmware se ejecutó en el computador sobre seis señales sintéticas de ADC y se comparó con una implementación de referencia independiente en Python, que usa las mismas muestras y coeficientes nominales (Tabla~\ref{tab:algorithm}).
+En las cuatro señales válidas, $V_{\mathrm{RMS}}$, $I_{\mathrm{RMS}}$, $P$ y la energía coincidieron con la referencia con una diferencia absoluta máxima de \num{4,9e-7}, por debajo de su resolución de seis decimales.
+Con un desfase de \SI{60}{\degree}, la potencia fue de \SI{10,18}{W} frente a \SI{20,38}{W} en fase, como corresponde a la media de $v\cdot i$ y no al producto de los valores eficaces.
+Las señales con saturación y con un hueco de muestreo recibieron las banderas \texttt{adc\_clipped} y \texttt{sample\_gap}, que invalidan la ventana, y ninguna señal válida recibió banderas.
+Estas señales no representan el comportamiento real del ADC, del adaptador ni del ACS712, de modo que esta verificación no sustituye a E1.
 
 \subsection{Análisis de patrones de consumo}
-% Fig. 7: temporal evolution of consumption.
-\todo{Resultados de patrones y Fig.~7.}
+\label{sec:patterns}
+\input{tables/tab-patterns}
+\input{figures/fig07-patterns}
+El conjunto E5 cubre siete días completos en hora de Lima, con \num{120960} ventanas de \SI{5}{s} almacenadas, un reinicio programado del nodo y \SI{0,5}{\percent} de ventanas inválidas, que se excluyen del cálculo.
+La Tabla~\ref{tab:patterns} muestra la energía diaria, entre \SI{82,9}{Wh} y \SI{128,5}{Wh}, y un total semanal de \SI{773,2}{Wh}.
+El perfil horario de la Fig.~\ref{fig:patterns} separa un bloque de mañana, con máximo a las 7:00, de un bloque de tarde y noche entre las 16:00 y las 22:00, con la mayor potencia media a las 18:00.
+Las 168 horas superaron la cobertura mínima del \SI{95}{\percent}, de modo que todas fueron candidatas a hora pico.
+La hora de mayor consumo identificada, el 19 de noviembre a las 18:00 con \SI{23,9}{Wh}, coincide con la hora pico programada en el simulador, que supera en \SI{17}{\percent} a la siguiente.
+El reinicio inicia un contador de energía nuevo, que se trata como una serie distinta, y solo se suman diferencias no negativas, de modo que el reinicio no se contabiliza como consumo.
+Estos patrones reflejan el perfil programado y no un consumo real; lo que se evalúa es que la agregación y la selección de $h^{*}$ los recuperen.
+\todo{Tiempo para hallar $h^{*}$ con un usuario nuevo (criterio $<\SI{2}{min}$, SC-005); ficha preparada, ensayo pendiente.}
 
 \subsection{Evaluación de comunicación y rendimiento}
-% Report latency as soft real-time: mean, p95, availability, recovery.
-\todo{Tabla de rendimiento.}
+\label{sec:performance}
+\input{tables/tab-performance}
+\input{tables/tab-alerts}
+La Tabla~\ref{tab:performance} resume E3 y E4 en dos condiciones de enlace: local, con el nodo simulado conectado directamente al servidor, y Wi-Fi emulado, con un enrutador intermedio que aplica con \texttt{tc netem} un retardo de \SI{20}{ms}, una fluctuación normal de \SI{10}{ms} y una pérdida de paquetes del \SI{1}{\percent}.
+En las tres ejecuciones de \SI{1}{h} de E3 de cada condición se publicaron \num{2160} ventanas y todas se almacenaron con su ACK, sin pérdidas ni duplicados almacenados, por lo que $A=\SI{100}{\percent}$ y $D=0$.
+Con el enlace emulado, \texttt{netem} descartó entre 51 y 55 paquetes por ejecución sin que se perdiera ninguna ventana.
+Desde el fin de la ventana hasta su primera consulta en el panel transcurrieron, como máximo, \SI{0,20}{s} en el enlace local y \SI{1,10}{s} en el emulado, un máximo que coincide con el periodo de \SI{1}{s} de la sonda de consulta.
+Al sumar el refresco de \SI{5}{s}, $L_k$ no superó unos \SI{6,1}{s}, y el \SI{100}{\percent} de las ventanas cumplió $L_k\leq\SI{10}{s}$ en ambas condiciones.
+El nodo simulado y el servidor compartían computador y reloj, de modo que estas latencias no incluyen el error de sincronización NTP ni las condiciones de un enlace Wi-Fi real.
+
+En cada ejecución de E4, el corte de \SI{10}{min} dejó 120 ventanas en cola; en el enlace local se cerró la conexión MQTT del nodo, y en el emulado se bloqueó además el puerto 8883, como prevé la metodología.
+Tras reconectar se entregaron las 360 ventanas de cada condición, sin pérdidas ni duplicados, con $R=\SI{100}{\percent}$, y la cola se vació en \SI{0,78}{s} como máximo en el enlace local y en \SI{10,6}{s} en el emulado, dentro del límite de \SI{5}{min}.
+En la ejecución con reinicio, el nodo simulado se reinició a mitad de un corte de \SI{10}{min} con el puerto bloqueado, sin emulación de Wi-Fi.
+Las 61 ventanas encoladas antes del reinicio se perdieron con la cola en RAM y no llegaron al almacenamiento, mientras que las 59 generadas durante el corte después del reinicio se entregaron todas, sin duplicados.
+El servidor registró el hueco: entre dos ventanas almacenadas consecutivas transcurrieron \SI{310,7}{s}, la primera ventana tras el reinicio llegó con un identificador de arranque nuevo, secuencia~0 y la marca de continuidad de energía incierta, y el panel de energía mostró el hueco.
+El contador retomó el último punto de control, que el firmware guarda cada \SI{60}{s}, de modo que se descartaron los \SI{0,057}{Wh} acumulados desde ese punto hasta el reinicio.
+El resultado coincide con lo previsto, un hueco marcado y no una recuperación, aunque el modelo supone que las escrituras del punto de control nunca fallan, el estado del nodo que publica el servidor no incluye el identificador de arranque y no se generó una alerta de salud de la cadena.
+
+La Tabla~\ref{tab:alerts} resume E2 en simulación con los parámetros previstos para el foco: $P_{\mathrm{lim}}=\SI{15}{W}$, $T_c=\SI{10}{s}$ y liberación bajo \SI{14,25}{W} durante \SI{5}{s}, con el foco encendido simulado a \SI{20,4}{W}.
+Cada exceso sostenido superó el umbral durante \SI{12}{s}, cada pico breve durante \SI{9}{s}, y cada episodio bajo el umbral se mantuvo en \SI{13,5}{W}.
+Los 20 excesos sostenidos generaron una alerta cada uno, que luego se liberó, y ninguno de los 20 picos breves ni de los 20 episodios bajo el umbral la generó, con exactitud del \SI{100}{\percent}.
+La alerta remota llegó al receptor de prueba en \SI{0,54}{s} como máximo.
+En una ejecución anterior con $P_{\mathrm{lim}}=\SI{22}{W}$ y $T_c=\SI{2}{s}$ la clasificación fue la misma y el máximo remoto fue de \SI{3,41}{s}, y en una verificación con un teléfono real mediante ntfy el aviso llegó en \SI{3,9}{s}, todos bajo el límite de \SI{10}{s}.
+El aviso local de \SI{0,5}{s} es el tiempo modelado por el simulador, no una medición del LED ni del zumbador.
+Con el servidor detenido, el aviso local se activó igualmente y la alerta se registró y resolvió al volver el servidor.
+\todo{E2 con el foco real (5 episodios encendido y 5 apagado) y E3--E4 con el nodo real sobre la red Wi-Fi del laboratorio.}
 
 \subsection{Discusión comparativa con investigaciones anteriores}
-\todo{Tabla comparativa; reconocer diferencias de protocolo.}
+\label{sec:comparison}
+\input{tables/tab-comparison}
+La Tabla~\ref{tab:comparison} resume las diferencias con los trabajos revisados.
+Los medidores de~\cite{munoz2024smartmeter,cardenas2026residential,desousa2026smartmeter} se validaron frente a instrumentos de referencia y reportan errores numéricos, mientras que este prototipo no dispone de referencia; por ello no se compara su exactitud con la de esos trabajos.
+La aportación de este trabajo está en la cadena de datos: la latencia extremo a extremo y la recuperación tras una interrupción se miden con un protocolo explícito, aspectos que entre los trabajos revisados solo~\cite{desousa2026smartmeter} reporta en parte y que ninguno evalúa de forma controlada para la recuperación.
+Las cifras no son directamente comparables.
+De Sousa \textit{et~al.}~\cite{desousa2026smartmeter} reportan latencias de pasarela y de servidor sobre hardware real, mientras que la latencia de la Sección~\ref{sec:performance} va desde el evento del nodo hasta su visualización en el tablero, en una red local y con un nodo simulado.
+Kizonde \textit{et~al.}~\cite{kizonde2023monitoringnode} almacenan datos sin conexión, pero no cuantifican pérdidas ni duplicados tras restablecerla, que es lo que mide el ensayo~E4.
+Por último, a diferencia de~\cite{oprea2021anomaly,zheng2023thresholds}, el análisis de este trabajo se limita a la agregación temporal y a alertas por umbral confirmadas, y se evalúa sobre los datos producidos por la misma cadena de adquisición y almacenamiento.
 
 \subsection{Limitaciones de la investigación}
-\todo{Sin instrumento de referencia (mediciones no validadas, coeficientes nominales); demostración en un lazo de 12 V con una sola carga, sin carga de 220 V; conectividad, cargas no lineales,
-factor de potencia, escalabilidad, escenario experimental.}
+La principal limitación es que el prototipo físico no estuvo disponible para los ensayos.
+Por ello, los resultados de las Secciones~\ref{sec:patterns} y~\ref{sec:performance} provienen del simulador de nodo, que publica mensajes válidos según el mismo contrato, con su propio certificado de nodo, encola las ventanas durante una interrupción, modela el reinicio con la regla de punto de control del firmware y replica su máquina de estados de umbral.
+Estos resultados evalúan la cadena de transporte, almacenamiento, análisis y alertas, pero no la adquisición analógica, y no deben leerse como operación del hardware.
+La integración en banco quedó incompleta: la placa, el LED y el firmware completo funcionaron, pero el canal de corriente no entregó señal al conversor durante las sesiones registradas.
+Aun con el prototipo operativo, las mediciones serían no validadas: no se dispone de un instrumento de referencia y la calibración usa coeficientes nominales, de modo que la verificación~E1 solo contrasta la potencia con la de placa de la lámpara.
+La demostración prevista se limita a un lazo de \SI{12}{V} con una sola carga resistiva, sin cargas de \SI{220}{V}, inductivas ni no lineales.
+No se evalúan el factor de potencia ni la frecuencia.
+Los ensayos usan un único nodo en una red local, por lo que no se evalúan la escalabilidad ni condiciones de conectividad adversas distintas de la interrupción controlada y de un perfil Wi-Fi emulado con retardo y pérdida fijos.
+Finalmente, el conjunto de datos de siete días es sintético y sus patrones reflejan el perfil programado en el simulador, no un consumo real.

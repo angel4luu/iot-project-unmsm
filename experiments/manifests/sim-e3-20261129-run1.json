@@ -1,0 +1,141 @@
+{
+  "experiment": "E3",
+  "run": 1,
+  "command": "caffeinate -i make acceptance-simulated ACCEPTANCE_TESTS=tests/acceptance/test_us1_realtime.py",
+  "command_environment": {
+    "SIMULATION_SEED_E3": "1374410827",
+    "SIMULATION_EVIDENCE_DIR": "experiments/data/sim-e3-20261129-run1"
+  },
+  "seed": 1374410827,
+  "simulated": true,
+  "validation": "not_validated",
+  "utc_interval": {
+    "start_inclusive": "2026-11-29T01:54:14.530111+00:00",
+    "stop_exclusive": "2026-11-29T02:54:27.212128+00:00"
+  },
+  "code_commit": "250de8a3f72196f5edffaa5c89c274161090da5d",
+  "git_dirty": true,
+  "environment": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.14.8",
+    "uv": "uv 0.13.10 (Homebrew 2026-11-24 aarch64-apple-darwin)",
+    "docker_server": "29.5.2",
+    "docker_compose": "5.8.1",
+    "services_ingestion_uv_lock": {
+      "path": "services/ingestion/uv.lock",
+      "sha256": "c3da750a6503e9a449162b1b1ed957bd1cf43814d1386a9f12dcb1b4a81e3220"
+    },
+    "stack_images": [
+      "b28bae15e219c998fb0e0424ed724930cc61b1f61fb404d47c862f9a23f9e572",
+      "6682b6e798b7a5ca8688af3bba576f136f21d022a0796c59a723fc98879f14fd",
+      "75d6662dee52c947dc9dd9c29f1d8d7ffef78ddaf38001caa09755681e8bbc98",
+      "4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b",
+      "a574538204a56cfd0ea79a4f1df896dbad172a6c5d14dcc9feb739476b1cf9de"
+    ]
+  },
+  "passed": true,
+  "exit_code": 0,
+  "files": [
+    {
+      "path": "Makefile",
+      "sha256": "e27b2c6fed8347d44d3286e4a90481d9072b4a0ca37fdc98fd250b1c73f491c6"
+    },
+    {
+      "path": "tests/stack.py",
+      "sha256": "068470225a77f08f955d95378165b1c27cd7a9693ed3f8b2974de68dcaadeb59"
+    },
+    {
+      "path": "tests/simulation_evidence.py",
+      "sha256": "fd53682369b02143c7ea49a61dd80a66fe7f523dee6de3268d30d80bf15fe5fe"
+    },
+    {
+      "path": "experiments/evaluation/run_simulated.py",
+      "sha256": "0ccef7b5a1da37348f309e214653d2fb09d705e62381554eed7327641cfcb95d"
+    },
+    {
+      "path": "experiments/evaluation/provenance.py",
+      "sha256": "14d02ff4e7b166b7092bff98a17143ecd7d9f8b279cad524f73315fedf930c8a"
+    },
+    {
+      "path": "services/ingestion/src/energy_ingestion/cli/simulate.py",
+      "sha256": "c3fb51275751829403af0b5981327e6730134871fbb43e5d07a72bdbb44c5e24"
+    },
+    {
+      "path": "scripts/dev-certs.sh",
+      "sha256": "d07417b73d22a5b8693cb0223f4171038351ea001621b95ecbe2011c93d6d4ec"
+    },
+    {
+      "path": "config/e2e/calibration-sim-e2e.yaml",
+      "sha256": "51d9d55749be6b3baeddf1a9007055ada43bd300a680b542826d5f813e616197"
+    },
+    {
+      "path": "tests/acceptance/test_us1_realtime.py",
+      "sha256": "7e845ffb5ff0d833ec6b09e01ba722a3c7369fb268aec8a4ee4a3b64eb9b7c4c"
+    },
+    {
+      "path": "dashboards/energy-overview.json",
+      "sha256": "42fb125451bf46b46b949e6dba2c5e31f52bcabc497d8fd0e317d319601876de"
+    },
+    {
+      "path": "experiments/data/sim-e3-20261129-run1/e3.json",
+      "sha256": "531052a69c284b362cbca1143715e226551368a61ae412f9b9da115d04142a34"
+    },
+    {
+      "path": "experiments/data/sim-e3-20261129-run1/pytest.log",
+      "sha256": "7e0a6b12563e019ba5b7baf02589704f0cf79f8c674aeed918aa2855667e81a8"
+    }
+  ],
+  "metrics": {
+    "run_id": "us1-20261129T015416Z-13fd",
+    "seed": 1374410827,
+    "boot_id": "7ada6e17-a032-4ffc-bfc0-feb89cd8dd37",
+    "duration_s": 3600,
+    "scheduled_windows": 720,
+    "published": 720,
+    "stored_windows": 720,
+    "lost": 0,
+    "duplicates_stored": 0,
+    "duplicates_acknowledged": 0,
+    "application_acks": 720,
+    "application_ack_statuses": {
+      "accepted": 720
+    },
+    "acks": {
+      "accepted": 720
+    },
+    "visible_within_10s_share": 1.0,
+    "acceptance_visibility_proxy_share": 1.0,
+    "event_to_stored_s": {
+      "count": 720,
+      "mean": 0.023036111111111108,
+      "p50": 0.023,
+      "p95": 0.031,
+      "max": 0.139
+    },
+    "event_to_dashboard_visible_s": {
+      "count": 720,
+      "mean": 0.14802775,
+      "p50": 0.1495215,
+      "p95": 0.156244,
+      "max": 0.200122
+    },
+    "dashboard_probe_period_s": 1.0,
+    "dashboard_probe_counts": {
+      "successful": 3611
+    },
+    "dashboard_probe": "first successful Grafana panel 2 response with valid active power and matching reading_time; completed response timestamp",
+    "store_lag_s": {
+      "count": 720,
+      "mean": 0.019438118055555557,
+      "p50": 0.0194815,
+      "p95": 0.026885,
+      "max": 0.094841
+    },
+    "visibility_rule": "store_lag + 5 s dashboard refresh <= 10 s",
+    "validation_labels": [
+      "not_validated"
+    ],
+    "note": "simulated node; values are not validated"
+  },
+  "additional_cases": {}
+}

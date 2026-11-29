@@ -57,6 +57,10 @@ issue_cert() {
     printf 'basicConstraints=CA:FALSE\n'
     printf 'keyUsage=digitalSignature,keyAgreement\n'
     printf 'extendedKeyUsage=clientAuth,serverAuth\n'
+    # Explicit: OpenSSL 4 no longer adds these by default, and Python >= 3.13
+    # (VERIFY_X509_STRICT) rejects a leaf without an Authority Key Identifier.
+    printf 'subjectKeyIdentifier=hash\n'
+    printf 'authorityKeyIdentifier=keyid\n'
     if [[ -n "$san" ]]; then
       printf 'subjectAltName=%s\n' "$san"
     fi

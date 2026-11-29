@@ -73,8 +73,12 @@ contracts-test: ## Validate schemas, fixtures, and topic/identity rules
 server-test: ## Ingestion unit tests and migration test
 	$(PYTEST) -m "not integration and not hw" $(INGEST)/tests
 
-evaluation-test: ## Evaluation scripts on fixtures with known answers (E1 plausibility, E2 alerts)
+evaluation-test: ## Evaluation scripts on fixtures with known answers
 	$(PYTEST) -m "not integration and not hw" $(ROOT)/tests/evaluation
+
+.PHONY: tables
+tables: ## Generate the article's simulated evidence tables and figure
+	cd $(ROOT) && $(UV) python -m experiments.evaluation.make_tables --command "make tables"
 
 # ---- Infrastructure (T014-T020) -------------------------------------------------
 
@@ -128,9 +132,10 @@ simulate-e2e: ## Walkthrough node sim-e2e (guides/operations/e2e-walkthrough.md)
 	  --key $(ROOT)/infrastructure/secrets/node-sim-e2e.key $(SIM_ARGS)
 
 ACCEPTANCE_DURATION_S ?= 3600
+ACCEPTANCE_TESTS ?= $(ROOT)/tests/acceptance
 
 acceptance-simulated: ## Simulated acceptance run, US1 (SC-002, SC-006); 1 h by default (needs infra-up)
-	ACCEPTANCE_DURATION_S=$(ACCEPTANCE_DURATION_S) $(PYTEST) -m integration -s $(ROOT)/tests/acceptance
+	ACCEPTANCE_DURATION_S=$(ACCEPTANCE_DURATION_S) $(PYTEST) -m integration -s $(ACCEPTANCE_TESTS)
 
 .PHONY: dataset-seven-day
 dataset-seven-day: ## Publish the fixed seven-day E5 dataset (T074; node and calibration registered first)
@@ -160,8 +165,9 @@ test-integration: ## Broker-to-dashboard integration tests (needs infra-up)
 	$(PYTEST) -m integration $(ROOT)/tests/integration
 
 OUTAGE ?= 10m
+RECOVERY_TESTS ?= $(ROOT)/tests/recovery
 test-recovery: ## Outage recovery test (SC-003): make test-recovery OUTAGE=10m (needs infra-up)
-	OUTAGE=$(OUTAGE) $(PYTEST) -m integration -s $(ROOT)/tests/recovery
+	OUTAGE=$(OUTAGE) $(PYTEST) -m integration -s $(RECOVERY_TESTS)
 
 test-security: ## Certificate/ACL negative tests and LAN port scan
 	$(call planned,US1)

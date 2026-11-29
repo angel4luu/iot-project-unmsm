@@ -16,6 +16,8 @@
 \usepackage{siunitx}
 \usepackage[hyphens]{url}
 \usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usepackage[american]{circuitikz}
 \usetikzlibrary{babel,positioning,arrows.meta,fit,backgrounds,calc,shapes.geometric}
 
@@ -40,7 +42,11 @@
 \maketitle
 
 \begin{abstract}
-\todo{Redactar al final, a partir de los resultados.}
+El monitoreo continuo del consumo eléctrico requiere datos fiables, entregados con baja latencia y sin pérdidas ante fallas de comunicación.
+Este trabajo presenta el diseño, la implementación y la evaluación de un sistema IoT de bajo costo para un circuito monofásico controlado: un nodo ESP32-S3 con sensor ACS712 y adaptador CA-CA calcula la potencia activa como media de $v\cdot i$ y envía resúmenes de \SI{5}{s} por MQTT~5 con TLS mutuo a una ingesta idempotente con InfluxDB, SQLite y Grafana, con alertas por umbral confirmadas.
+Como el prototipo físico no estuvo disponible para los ensayos, la cadena se evaluó con un nodo simulado sobre el servidor real.
+En seis ejecuciones de \SI{1}{h}, con enlace local y con un enlace Wi-Fi emulado con pérdida del \SI{1}{\percent}, cada ventana se almacenó una sola vez y la consulta del panel ocurrió en \SI{1,1}{s} como máximo; tras cortes de \SI{10}{min} se recuperaron todas las ventanas retenidas sin duplicados, y un reinicio durante el corte dejó un hueco marcado; los 60 episodios de alerta con los parámetros del foco se clasificaron correctamente, sin falsas alarmas por picos breves; y en un conjunto de siete días se identificó la hora pico programada.
+Las mediciones no están validadas frente a un instrumento de referencia y la verificación en hardware queda pendiente.
 \end{abstract}
 
 \begin{IEEEkeywords}

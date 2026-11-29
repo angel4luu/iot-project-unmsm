@@ -1,0 +1,90 @@
+{
+  "experiment": "E5",
+  "command": "uv run --project services/ingestion python -m experiments.evaluation.patterns",
+  "seed": 740251,
+  "node_id": "sim-history",
+  "validation": "not_validated",
+  "simulated": true,
+  "passed": false,
+  "utc_interval": {
+    "start_inclusive": "2026-11-29T01:58:25.368168+00:00",
+    "stop_exclusive": "2026-11-29T01:58:25.495126+00:00"
+  },
+  "dataset_utc_interval": {
+    "start_inclusive": "2026-11-16T05:00:00Z",
+    "stop_exclusive": "2026-11-23T05:00:00Z"
+  },
+  "dataset_republished": false,
+  "timezone": "America/Lima",
+  "query": "from(bucket: \"energy_raw\")\n    |> range(start: 2026-11-16T05:00:00Z, stop: 2026-11-23T05:00:01Z)\n    |> filter(fn: (r) => r._measurement == \"electrical_measurement\" and r.node_id == \"sim-history\")\n    |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n    |> group()\n    |> sort(columns: [\"_time\", \"boot_id\", \"sequence\"])\n",
+  "window_seconds": 5,
+  "expected_windows": 120960,
+  "rules": {
+    "mean_power": "Duration-weighted valid active power by Lima hour of day.",
+    "energy": "Sum nonnegative differences between valid readings of the same counter ID.",
+    "attribution": "Attribute a difference to the hour containing the ending window.",
+    "coverage": "Valid stored window seconds divided by scheduled seconds in the hour.",
+    "busiest_hour": "Highest eligible individual hour by energy; earliest hour wins a tie.",
+    "invalid_share": "Invalid stored windows divided by all stored windows."
+  },
+  "metrics": {
+    "daily_energy_Wh": {
+      "2026-11-16": 0.0,
+      "2026-11-17": 0.0,
+      "2026-11-18": 0.0,
+      "2026-11-19": 0.0,
+      "2026-11-20": 0.0,
+      "2026-11-21": 0.0,
+      "2026-11-22": 0.0
+    },
+    "weekly_energy_Wh": 0.0,
+    "busiest_hour": null,
+    "minimum_busiest_hour_coverage_share": 0.95,
+    "eligible_hours": 0,
+    "stored_windows": 0,
+    "quality_counts": {},
+    "invalid_window_share": null
+  },
+  "code_commit": "250de8a3f72196f5edffaa5c89c274161090da5d",
+  "git_dirty": true,
+  "environment": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.14.8",
+    "uv": "uv 0.13.10 (Homebrew 2026-11-24 aarch64-apple-darwin)",
+    "docker_server": "29.5.2",
+    "docker_compose": "5.8.1",
+    "services_ingestion_uv_lock": {
+      "path": "services/ingestion/uv.lock",
+      "sha256": "c3da750a6503e9a449162b1b1ed957bd1cf43814d1386a9f12dcb1b4a81e3220"
+    },
+    "stack_images": [
+      "6682b6e798b7a5ca8688af3bba576f136f21d022a0796c59a723fc98879f14fd",
+      "75d6662dee52c947dc9dd9c29f1d8d7ffef78ddaf38001caa09755681e8bbc98",
+      "4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b",
+      "a574538204a56cfd0ea79a4f1df896dbad172a6c5d14dcc9feb739476b1cf9de",
+      "b28bae15e219c998fb0e0424ed724930cc61b1f61fb404d47c862f9a23f9e572"
+    ]
+  },
+  "files": [
+    {
+      "path": "experiments/manifests/seven-day.json",
+      "sha256": "bed8f4e2b969877b9d9e2ed1394b3c8f1894def8d3cab6325c7988a48354e29e"
+    },
+    {
+      "path": "experiments/evaluation/patterns.py",
+      "sha256": "3a96c34cf96daef6d585a31ae69cdd197ec380a0c7ece9a6426ac54982a1a574"
+    },
+    {
+      "path": "experiments/evaluation/provenance.py",
+      "sha256": "14d02ff4e7b166b7092bff98a17143ecd7d9f8b279cad524f73315fedf930c8a"
+    },
+    {
+      "path": "experiments/export/export_daily.py",
+      "sha256": "d43b5541de976a3d94a62d3b227c8de248cd8a890c9e18c6cf7f376a75b3c318"
+    },
+    {
+      "path": "experiments/data/e5/raw-20261129T015825368168Z.csv.gz",
+      "sha256": "74420f89d2d2a4256b5b578f1c2a01dd2b605f9aca4905db839d008cfd29cac0"
+    }
+  ]
+}

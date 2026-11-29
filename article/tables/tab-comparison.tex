@@ -1,0 +1,23 @@
+% Hand-written comparison with prior work (Section III-E).
+% Source: research/comparison.csv (abstract-level evidence, verified 2026-10-28).
+% "NR" = not reported in the cited abstract. This work's row is qualitative;
+% its numbers are in the generated tables of Section III-D (simulated, AD-18).
+\begin{table}[!t]
+\centering
+\caption{Comparación cualitativa con trabajos previos}
+\label{tab:comparison}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright}p{1.05cm}>{\raggedright}p{1.55cm}>{\raggedright}p{1.45cm}>{\raggedright}p{1.4cm}>{\raggedright}p{1.0cm}>{\raggedright\arraybackslash}p{1.15cm}@{}}
+\toprule
+Trabajo & Sensado & Comunic. & Referencia & Latencia & Recup. \\
+\midrule
+\cite{munoz2024smartmeter} & trifásico, no invasivo & Wi-Fi & NR & NR & NR \\
+\cite{cardenas2026residential} & PZEM-004T & IoT, nube & instrumento calibrado & NR & NR \\
+\cite{desousa2026smartmeter} & ESP32-S3 & MQTT & analizador CW500 & medida & NR \\
+\cite{kizonde2023monitoringnode} & no invasivo & Wi-Fi & DL10065N & NR & almacena sin conexión; no evaluada \\
+\cite{nizam2024realtime} & NR & Modbus, ESP-NOW, MQTT & NR & NR (envío cada \SI{5}{s}) & NR \\
+Este trabajo & ESP32-S3, ACS712, adaptador CA-CA & MQTT~5, mTLS, QoS~1 con ACK & ninguna (no validado) & medida (simulada) & medida (simulada) \\
+\bottomrule
+\end{tabular}
+\end{table}

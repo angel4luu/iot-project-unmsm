@@ -1,0 +1,147 @@
+{
+  "experiment": "E4",
+  "variant": "e4-netem",
+  "run": 2,
+  "command": "caffeinate -i make test-recovery OUTAGE=10m RECOVERY_TESTS=tests/recovery/test_outage.py::test_outage_recovery",
+  "command_environment": {
+    "SIMULATION_SEED_E4": "4153501313",
+    "SIMULATION_EVIDENCE_DIR": "experiments/data/sim-e4-netem-20261129-run2"
+  },
+  "seed": 4153501313,
+  "seeds": {
+    "e4": 4153501313
+  },
+  "simulated": true,
+  "validation": "not_validated",
+  "utc_interval": {
+    "start_inclusive": "2026-11-29T09:41:14.063786+00:00",
+    "stop_exclusive": "2026-11-29T09:53:29.802118+00:00"
+  },
+  "code_commit": "250de8a3f72196f5edffaa5c89c274161090da5d",
+  "git_dirty": true,
+  "environment": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.14.8",
+    "uv": "uv 0.13.10 (Homebrew 2026-11-24 aarch64-apple-darwin)",
+    "docker_server": "29.5.2",
+    "docker_compose": "5.8.1",
+    "services_ingestion_uv_lock": {
+      "path": "services/ingestion/uv.lock",
+      "sha256": "c3da750a6503e9a449162b1b1ed957bd1cf43814d1386a9f12dcb1b4a81e3220"
+    },
+    "stack_images": [
+      "75d6662dee52c947dc9dd9c29f1d8d7ffef78ddaf38001caa09755681e8bbc98",
+      "4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b",
+      "bb203ecd5f28f8ed2e717daf8eadeb5dbf8ec897609d792f5b6d7de6e66da167",
+      "b28bae15e219c998fb0e0424ed724930cc61b1f61fb404d47c862f9a23f9e572",
+      "6682b6e798b7a5ca8688af3bba576f136f21d022a0796c59a723fc98879f14fd"
+    ]
+  },
+  "passed": true,
+  "exit_code": 0,
+  "files": [
+    {
+      "path": "Makefile",
+      "sha256": "96f0d661501dce3f9da54757225c51c14be57430f6f482c7a148b0129a59c0f4"
+    },
+    {
+      "path": "tests/stack.py",
+      "sha256": "742e2edece7194a9235aff2235aec9a80426c876d491c79501615aff006a123e"
+    },
+    {
+      "path": "tests/simulation_evidence.py",
+      "sha256": "fd53682369b02143c7ea49a61dd80a66fe7f523dee6de3268d30d80bf15fe5fe"
+    },
+    {
+      "path": "experiments/evaluation/run_simulated.py",
+      "sha256": "82e8d03895cdcf797f9d8ae70a8b736f6979f1c5048074a6d509183df3c6420b"
+    },
+    {
+      "path": "experiments/evaluation/provenance.py",
+      "sha256": "14d02ff4e7b166b7092bff98a17143ecd7d9f8b279cad524f73315fedf930c8a"
+    },
+    {
+      "path": "services/ingestion/src/energy_ingestion/cli/simulate.py",
+      "sha256": "7221c28916188cf2b0284e03a305a0752293d420d1b6e846628eff3b1366b2dd"
+    },
+    {
+      "path": "scripts/dev-certs.sh",
+      "sha256": "d07417b73d22a5b8693cb0223f4171038351ea001621b95ecbe2011c93d6d4ec"
+    },
+    {
+      "path": "config/e2e/calibration-sim-e2e.yaml",
+      "sha256": "51d9d55749be6b3baeddf1a9007055ada43bd300a680b542826d5f813e616197"
+    },
+    {
+      "path": "tests/recovery/test_outage.py",
+      "sha256": "701d924a44279bde4e5520010e69136cb0907d0865d183263a63df1d4e345f4c"
+    },
+    {
+      "path": "experiments/evaluation/network_emulation.py",
+      "sha256": "f857159d22afaaf898f8ff32e788fedcc645b07e2e15c7b960f9629208094fed"
+    },
+    {
+      "path": "experiments/data/sim-e4-netem-20261129-run2/e4.json",
+      "sha256": "8ae4ad94f47f97eafdd916a3e7f6130902bd69b742dfd5073e4e1c423467d3fd"
+    },
+    {
+      "path": "experiments/data/sim-e4-netem-20261129-run2/pytest.log",
+      "sha256": "c5bdb5fcd5c2a9c5c856d54dc568d20e0fe568d02fa34be0e7f5f92735925e8f"
+    }
+  ],
+  "metrics": {
+    "run_id": "outage-20261129T094116Z-683d",
+    "seed": 4153501313,
+    "boot_id": "a9ebce96-cb99-48ec-ba01-f7d7ff654c10",
+    "outage_s": 600,
+    "outage_started": "2026-11-29T09:42:17.759387+00:00",
+    "outage_restored": "2026-11-29T09:52:18.233853+00:00",
+    "windows_generated_during_outage": 120,
+    "windows_queued_at_restore": 120,
+    "windows_delivered_after_restore": 120,
+    "duplicates_rejected_from_storage": 0,
+    "outage_windows_lost": 0,
+    "restore_to_queue_drained_s": 10.223562667000806,
+    "retained_during_outage": 120,
+    "stored_within_5_min_share": 1.0,
+    "all_retained_acked_after_s": 10.22356137499446,
+    "drain_rate_records_per_s": 11.73759276229366,
+    "stored_windows_total": 146,
+    "duplicates_stored": 0,
+    "rejected": 0,
+    "dropped_by_queue": 0,
+    "recovery_limit_s": 300,
+    "note": "simulated node; values are not validated",
+    "mqtt_port_block": {
+      "rule": "-P FORWARD ACCEPT\n-A FORWARD -d <lab-broker>/32 -p tcp -m tcp --dport 8883 -j REJECT --reject-with tcp-reset",
+      "blocked_tcp_probe": "forwarded connection closed before TLS",
+      "restored_tcp_probe": "connected"
+    }
+  },
+  "additional_cases": {},
+  "emulation": {
+    "profile": "wifi-lab",
+    "mqtt_port": 8883,
+    "interface": "eth0",
+    "docker_network": "unmsm-energy_edge",
+    "router_image_id": "sha256:bb203ecd5f28f8ed2e717daf8eadeb5dbf8ec897609d792f5b6d7de6e66da167",
+    "topology": "loopback-published Docker router; bidirectional IPv4 forwarding on eth0",
+    "clock": "The simulator and stack share the host time basis; no NTP error is represented.",
+    "tc_arguments": [
+      "delay",
+      "20ms",
+      "10ms",
+      "distribution",
+      "normal",
+      "loss",
+      "1%"
+    ],
+    "netem_seed": null,
+    "netem_randomness": "Linux netem stochastic traffic impairment",
+    "kernel": "6.8.0-117-generic",
+    "tc_version": "tc utility, iproute2-6.1.0, libbpf 1.3.0",
+    "tc_qdisc_show": "qdisc netem 8005: root refcnt 5 limit 1000 delay 20ms  10ms loss 1%",
+    "tc_qdisc_stats_after": "qdisc netem 8005: root refcnt 5 limit 1000 delay 20ms  10ms loss 1%\n Sent 247926 bytes 692 pkt (dropped 4, overlimits 0 requeues 0) \n backlog 0b 0p requeues 0"
+  },
+  "note": "The simulator and stack share the host time basis; no NTP error is represented."
+}
