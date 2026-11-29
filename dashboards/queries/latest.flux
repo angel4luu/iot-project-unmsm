@@ -1,36 +1,43 @@
-// Panel 1 — node identity, current status, calibration, clock, and last valid update.
-import "array"
+// Panel 1 — node identity and state in one row: current status, acquisition state,
+// calibration revision, clock source, firmware, and the last valid update with its age.
+// Every source is reshaped to (node_id, _field, string _value) and pivoted, so the
+// table shows readable columns instead of one raw Flux frame per field.
+import "internal/debug"
 
 statusData = from(bucket: "operations")
     |> range(start: -30d)
     |> filter(fn: (r) => r._measurement == "node_status" and r.node_id == "${node}")
-    |> filter(fn: (r) => contains(value: r._field, set: ["acquisition_state", "clock_source", "firmware_version", "calibration_revision", "last_measurement_age_s"]))
-    |> group(columns: ["_field"])
+    |> filter(fn: (r) => contains(value: r._field, set: ["state", "acquisition_state", "calibration_revision", "clock_source", "firmware_version"]))
     |> last()
-    |> yield(name: "latest_node_metadata")
+    |> map(fn: (r) => ({node_id: r.node_id, _field: r._field, _value: string(v: r._value)}))
 
-stateData = from(bucket: "operations")
-    |> range(start: -30d)
-    |> filter(fn: (r) => r._measurement == "node_status" and r.node_id == "${node}" and r._field == "state")
-    |> keep(columns: ["_time", "node_id", "_field", "_value"])
-
-union(tables: [stateData, array.from(rows: [{_time: time(v: 0), node_id: "${node}", _field: "state", _value: "NO DATA"}])])
-    |> group(columns: ["node_id"])
-    |> sort(columns: ["_time"])
-    |> last()
-    |> yield(name: "latest_node_status")
-
-validUpdate = from(bucket: "energy_raw")
+lastValid = from(bucket: "energy_raw")
     |> range(start: -30d)
     |> filter(fn: (r) => r._measurement == "electrical_measurement" and r.node_id == "${node}" and r.quality == "valid" and r._field == "active_power_W")
-    |> map(fn: (r) => ({_time: r._time, node_id: r.node_id, circuit_id: r.circuit_id, calibration_revision: r.calibration_revision, _field: "last_valid_update", _value: string(v: r._time), last_valid_age_s: string(v: float(v: int(v: now()) - int(v: r._time)) / 1000000000.0)}))
-
-union(tables: [validUpdate, array.from(rows: [{_time: time(v: 0), node_id: "${node}", circuit_id: "unknown", calibration_revision: "unknown", _field: "last_valid_update", _value: "NO DATA", last_valid_age_s: "NO DATA"}])])
-    |> group(columns: ["node_id"])
+    |> group()
     |> sort(columns: ["_time"])
     |> last()
-    |> map(fn: (r) => ({r with _time: if r._value == "NO DATA" then now() else r._time}))
-    |> yield(name: "last_valid_update")
+
+validUpdate = lastValid
+    |> map(fn: (r) => ({node_id: r.node_id, _field: "last_valid_update", _value: string(v: r._time)}))
+
+validAge = lastValid
+    |> map(fn: (r) => ({node_id: r.node_id, _field: "last_valid_age_s", _value: string(v: float(v: int(v: now()) - int(v: r._time)) / 1000000000.0)}))
+
+union(tables: [statusData, validUpdate, validAge])
+    |> group()
+    |> pivot(rowKey: ["node_id"], columnKey: ["_field"], valueColumn: "_value")
+    |> map(fn: (r) => ({
+        node_id: r.node_id,
+        state: if exists r.state then r.state else "NO DATA",
+        acquisition_state: if exists r.acquisition_state then r.acquisition_state else "NO DATA",
+        calibration_revision: if exists r.calibration_revision then r.calibration_revision else "NO DATA",
+        clock_source: if exists r.clock_source then r.clock_source else "NO DATA",
+        firmware_version: if exists r.firmware_version then r.firmware_version else "NO DATA",
+        last_valid_update: if exists r.last_valid_update then r.last_valid_update else "NO DATA",
+        last_valid_age_s: if exists r.last_valid_age_s then float(v: r.last_valid_age_s) else debug.null(type: "float"),
+    }))
+    |> yield(name: "node_state")
 
 // Panel 2 — current cards. Values are strings so status text can replace a number safely.
 import "join"

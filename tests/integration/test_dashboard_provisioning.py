@@ -97,9 +97,20 @@ def test_rows_do_not_hide_panels(dashboard: dict[str, Any]) -> None:
 def test_history_panels_use_the_query_files(dashboard: dict[str, Any]) -> None:
     """Panel 5 and its stats run exactly the reviewed .flux files (T071, T072)."""
     queries = Path(__file__).resolve().parents[2] / "dashboards" / "queries"
-    for panel_id, name in ((5, "hourly"), (51, "daily"), (52, "weekly"), (53, "peak_hour")):
+    for panel_id, name in (
+        (5, "hourly"),
+        (51, "daily"),
+        (52, "weekly"),
+        (53, "peak_hour"),
+        (7, "alerts"),
+    ):
         expected = (queries / f"{name}.flux").read_text(encoding="utf-8").strip()
         assert panel_query(dashboard["dashboard"], panel_id).strip() == expected, name
+    # latest.flux holds panel 1, then panel 2
+    latest = (queries / "latest.flux").read_text(encoding="utf-8")
+    panel1, panel2 = latest.split("// Panel 2", 1)
+    assert panel_query(dashboard["dashboard"], 1).strip() == panel1.strip()
+    assert panel_query(dashboard["dashboard"], 2).strip() == ("// Panel 2" + panel2).strip()
 
 
 def test_node_variable_lists_reporting_nodes(dashboard: dict[str, Any]) -> None:
@@ -156,10 +167,47 @@ def test_every_panel_query_runs_for_every_node(dashboard: dict[str, Any]) -> Non
     assert failures == []
 
 
-def grafana_query(query: str, start: str) -> dict[str, Any]:
+def test_alert_history_shows_alerts_without_deliveries_in_range(
+    dashboard: dict[str, Any],
+) -> None:
+    """Panel 7 lists an alert even when the range holds no delivery record. On
+    2026-11-29 it showed "NO ALERTS" for such ranges: the join with the empty delivery
+    side failed ("cannot join on an empty table"). The range here is 2 ms around one
+    opening transition, so its delivery, written later, falls outside it."""
+    opened = grafana_query(
+        'from(bucket: "operations") |> range(start: -30d)'
+        ' |> filter(fn: (r) => r._measurement == "alert_transition"'
+        ' and r._field == "alert_id" and r.to_status == "open")'
+        ' |> group() |> sort(columns: ["_time"]) |> last()',
+        "now-30d",
+    )
+    if not opened.get("frames") or not opened["frames"][0]["data"]["values"]:
+        pytest.skip("no alert transition stored in the last 30 days")
+    frame = opened["frames"][0]
+    columns = dict(
+        zip([f["name"] for f in frame["schema"]["fields"]], frame["data"]["values"], strict=True)
+    )
+    at_ms, alert_id, node = columns["_time"][0], columns["_value"][0], columns["node_id"][0]
+    result = grafana_query(
+        panel_query(dashboard["dashboard"], 7).replace("${node}", node),
+        str(at_ms - 1),
+        str(at_ms + 1),
+    )
+    assert "error" not in result, result.get("error")
+    shown = [
+        value
+        for f in result["frames"]
+        for field, values in zip(f["schema"]["fields"], f["data"]["values"], strict=True)
+        if field["name"] == "alert_id"
+        for value in values
+    ]
+    assert alert_id in shown
+
+
+def grafana_query(query: str, start: str, stop: str = "now") -> dict[str, Any]:
     body = {
         "from": start,
-        "to": "now",
+        "to": stop,
         "queries": [
             {"refId": "A", "datasource": {"type": "influxdb", "uid": DS_UID}, "query": query}
         ],
